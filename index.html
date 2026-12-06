@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Football Legend Road</title>
+<meta name="description" content="ROAD TO LEGEND。生まれた瞬間から引退の日まで。選択ひとつで変わる、ひとりのサッカー選手の人生をたどるブラウザゲーム。">
+<meta name="theme-color" content="#0E2240">
+<meta name="apple-mobile-web-app-title" content="FLR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Football Legend Road">
+<meta property="og:title" content="Football Legend Road">
+<meta property="og:description" content="ROAD TO LEGEND。生まれた日から、引退の日まで。選択ひとつで変わる、ひとりのサッカー人生。">
+<meta property="og:url" content="https://kanasama0809.github.io/flr/">
+<meta property="og:image" content="https://kanasama0809.github.io/flr/img/flr-ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Football Legend Road">
+<meta name="twitter:description" content="ROAD TO LEGEND　生まれた日から、引退の日まで。">
+<meta name="twitter:image" content="https://kanasama0809.github.io/flr/img/flr-ogp.png">
+<script data-goatcounter="https://flr.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E2240;--navy-alt:#11294C;--chalk:#F2F5EE;--ink:#0A1A30;
+  --amber:#FFC21A;--clay:#D0412C;--sky:#8FD3FF;--line:rgba(242,245,238,.26);
+  --dim:rgba(242,245,238,.62);
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background-color:var(--navy);
+  background-image:repeating-linear-gradient(135deg,var(--navy) 0 30px,var(--navy-alt) 30px 60px);
+  background-attachment:fixed;
+  color:var(--chalk);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  line-height:1.7;-webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+.wrap{max-width:460px;margin:0 auto;padding:0 16px 40px;}
+.screen{display:none;}
+.screen.on{display:block;}
+h1,h2,h3{font-weight:900;line-height:1.25;margin:0;}
+p{margin:0 0 .8em;}
+.num,.os{font-family:"Oswald",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;}
+
+.topbar{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:14px 16px 12px;max-width:460px;margin:0 auto;border-bottom:1px solid var(--line);}
+.topbar b{font-weight:900;font-size:15px;white-space:nowrap;}
+.topbar span{font-size:12px;color:var(--dim);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.topbar b{flex:none;}
+
+.hero{padding:26px 0 8px;}
+.hero h1{font-size:34px;font-family:"Oswald",sans-serif;letter-spacing:.01em;line-height:1.05;}
+.kicker{font-family:"Oswald",sans-serif;font-weight:500;font-size:12px;letter-spacing:.22em;color:var(--amber);margin-bottom:8px;}
+.lead{font-size:15.5px;color:rgba(242,245,238,.85);margin-top:10px;}
+.rules{list-style:none;padding:0;margin:22px 0 0;counter-reset:r;}
+.rules li{counter-increment:r;position:relative;padding:10px 0 10px 38px;border-top:1px solid var(--line);font-size:14.5px;}
+.rules li:last-child{border-bottom:1px solid var(--line);}
+.rules li::before{content:counter(r);position:absolute;left:0;top:10px;font-family:"Oswald",sans-serif;font-weight:700;font-size:17px;color:var(--amber);}
+.rules b{font-weight:900;}
+
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:3px;cursor:pointer;
+  font-family:inherit;font-weight:900;font-size:16.5px;line-height:1;background:var(--amber);color:var(--ink);}
+.btn.ghost{background:transparent;color:var(--chalk);border:1.5px solid var(--line);}
+.btn.small{padding:11px;font-size:14px;}
+.btn:active{transform:translateY(1px);}
+.btn:disabled{opacity:.4;cursor:default;}
+.btnrow{display:flex;gap:10px;margin-top:16px;}
+.btnrow .btn{flex:1;}
+.cta{margin-top:22px;}
+
+.sec{margin-top:26px;}
+.sec h2{font-size:20px;margin-bottom:6px;}
+.sub{font-size:13px;color:var(--dim);margin-bottom:12px;}
+
+/* player card */
+.card{background:var(--chalk);color:var(--ink);border-radius:4px;padding:15px 15px 13px;box-shadow:0 14px 30px rgba(2,10,24,.4);margin-top:16px;}
+.card.enter{animation:deal .32s cubic-bezier(.2,.8,.3,1);}
+@keyframes deal{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.card.enter{animation:none;}}
+.card .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.card .head>.nm{flex:1;min-width:0;}
+.face{flex:none;width:74px;border-radius:3px;overflow:hidden;background:linear-gradient(#C9D3DF,#9FB0C4);}
+.face svg{display:block;width:100%;height:auto;}
+.mini .face{width:46px;}
+.facerow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.facerow div{text-align:center;font-size:11.5px;color:var(--dim);}
+.facerow .face{width:100%;}
+.pos{display:inline-block;background:var(--ink);color:var(--chalk);font-family:"Oswald",sans-serif;font-weight:700;font-size:13px;padding:3px 9px;border-radius:2px;letter-spacing:.06em;}
+.pname{font-size:24px;font-weight:900;line-height:1.2;margin:7px 0 2px;}
+.pmeta{font-size:12.5px;color:#56657A;}
+.ovr{text-align:right;flex:none;}
+.ovr b{font-family:"Oswald",sans-serif;font-size:46px;font-weight:700;line-height:.9;display:block;}
+.ovr em{font-style:normal;font-size:10px;letter-spacing:.16em;color:#56657A;font-family:"Oswald",sans-serif;}
+.ovr i{font-style:normal;display:block;font-family:"Oswald",sans-serif;font-size:13px;color:#1F8A4C;margin-top:2px;}
+.ovr i.dn{color:var(--clay);}
+.tag{display:inline-block;margin:7px 6px 0 0;font-size:11px;font-weight:700;padding:2px 8px;border-radius:2px;background:rgba(10,26,48,.08);}
+.tag.gold{background:var(--amber);}
+.tag{white-space:nowrap;}
+.tag em{font-style:normal;font-family:"Oswald",sans-serif;font-size:10px;margin-right:5px;opacity:.75;}
+.tag.rN{background:#E4E8EC;}.tag.rR{background:#CFE3FF;}.tag.rSR{background:#E3D2FF;}.tag.rSSR{background:var(--amber);}
+.tag.rL{background:#C9F0D8;}.tag.rUR{background:linear-gradient(90deg,#FFB3B3,#FFE39A,#B8F5C8,#B3D9FF,#E0B8FF);}
+.slots{display:flex;gap:8px;justify-content:center;margin-top:10px;}
+.reel{flex:1;max-width:132px;background:#F2F5EE;color:var(--ink);border-radius:5px;padding:8px 4px 9px;box-shadow:inset 0 -6px 10px rgba(10,26,48,.18),0 6px 14px rgba(0,0,0,.35);overflow:hidden;}
+.reel small{display:block;font-family:"Oswald",sans-serif;font-size:10px;letter-spacing:.15em;color:#56657A;}
+.reel b{font-size:14px;font-weight:900;line-height:1.3;min-height:26px;display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-.02em;}
+.reel i{display:block;font-style:normal;font-family:"Oswald",sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;margin-top:2px;min-height:18px;}
+.reel.spin b{filter:blur(1.2px);opacity:.75;}
+.reel.stop{animation:reelstop .35s cubic-bezier(.3,1.6,.5,1);}
+.reel.stop.rN{background:#E4E8EC;}.reel.stop.rR{background:#9CC8FF;}.reel.stop.rSR{background:#C9A6FF;}
+.reel.stop.rSSR{background:var(--amber);box-shadow:0 0 22px rgba(255,194,26,.9);}.reel.stop.rL{background:#8FE3B0;}
+.reel.stop.rUR{background:linear-gradient(135deg,#FFB3B3,#FFE39A,#B8F5C8,#B3D9FF,#E0B8FF);box-shadow:0 0 22px rgba(255,255,255,.8);}
+@keyframes reelstop{0%{transform:translateY(-10px) scale(1.08);}100%{transform:none;}}
+.stats{margin-top:12px;border-top:1px solid rgba(10,26,48,.14);padding-top:10px;}
+.stat{display:grid;grid-template-columns:86px 1fr 46px;align-items:center;gap:9px;margin-bottom:5px;}
+.stat s{text-decoration:none;font-size:11.5px;color:#56657A;}
+.stat .bar{height:7px;background:rgba(10,26,48,.1);border-radius:1px;overflow:hidden;}
+.stat .bar i{display:block;height:100%;background:var(--ink);}
+.stat .bar i.hi{background:var(--amber);}
+.stat u{text-decoration:none;font-family:"Oswald",sans-serif;font-weight:700;font-size:13px;text-align:right;}
+.stat u em{font-style:normal;font-size:10.5px;color:#1F8A4C;margin-left:3px;}
+.stat u em.dn{color:var(--clay);}
+.mini{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.22);border-radius:3px;padding:10px 12px;margin-top:14px;}
+.mini .mo{font-family:"Oswald",sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--amber);min-width:44px;text-align:center;}
+.mini .mt{flex:1;font-size:13px;line-height:1.45;}
+.mini .mt b{font-size:15px;}
+.mini .mt small{display:block;color:var(--dim);font-size:11.5px;}
+
+/* options */
+.opt{display:block;width:100%;text-align:left;background:rgba(0,0,0,.24);border:1.5px solid var(--line);color:var(--chalk);
+  border-radius:4px;padding:13px 14px;margin-top:10px;cursor:pointer;font-family:inherit;}
+.opt:active{transform:translateY(1px);}
+.opt b{display:block;font-size:16px;font-weight:900;line-height:1.35;}
+.opt span b{display:inline;font-size:inherit;font-weight:900;color:var(--chalk);line-height:inherit;}
+.opt span{display:block;font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.55;}
+.opt .ot{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.opt .ot i{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:2px;background:rgba(242,245,238,.12);}
+.opt .ot i.g{background:var(--amber);color:var(--ink);}
+.opt .ot i.r{background:var(--clay);}
+.opt .ot i.s{background:var(--sky);color:var(--ink);}
+.opt.main{border-color:var(--amber);}
+.opt:disabled{opacity:.38;cursor:default;}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.chip{padding:9px 12px;border-radius:3px;border:1.5px solid var(--line);background:transparent;color:var(--chalk);
+  font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer;}
+.chip.on{background:var(--amber);color:var(--ink);border-color:var(--amber);}
+
+label.fld{display:block;margin-top:14px;font-size:12.5px;color:rgba(242,245,238,.72);}
+input[type=text],select{width:100%;margin-top:5px;padding:11px 10px;border-radius:3px;border:1.5px solid var(--line);
+  background:rgba(0,0,0,.22);color:var(--chalk);font-family:inherit;font-size:16px;}
+select{appearance:none;-webkit-appearance:none;}
+select option{color:#000;}
+
+/* ticker */
+.scorebar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;}
+.scorebar div{text-align:center;}
+.scorebar b{display:block;font-family:"Oswald",sans-serif;font-weight:700;font-size:22px;line-height:1.1;}
+.scorebar s{text-decoration:none;font-size:10.5px;color:var(--dim);}
+.radar{display:block;width:100%;max-width:330px;margin:4px auto 0;}
+#tk-chart .leg{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--dim);margin-top:-4px;}
+#tk-chart .leg i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;}
+.log{margin-top:6px;max-height:50vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.log .row{display:grid;grid-template-columns:44px 1fr 46px;gap:8px;align-items:center;padding:6px 0 1px;font-size:13.5px;}
+.log .row.cup .op::before{content:attr(data-c);font-size:10px;font-weight:700;background:var(--sky);color:var(--ink);padding:0 5px;border-radius:2px;margin-right:6px;}
+.log .rd{font-family:"Oswald",sans-serif;font-size:11px;color:rgba(242,245,238,.55);}
+.log .sc{font-family:"Oswald",sans-serif;font-weight:700;font-size:15px;text-align:right;}
+.log .w{color:var(--amber);}
+.log .l{color:#F09A8D;}
+.log .det{font-size:11.5px;color:rgba(242,245,238,.55);padding:0 0 6px 52px;border-bottom:1px solid rgba(242,245,238,.1);}
+.log .det b{color:var(--amber);font-weight:700;}
+.log .det.out{color:rgba(242,245,238,.32);}
+.log .yr{padding:9px 0;border-bottom:1px solid rgba(242,245,238,.1);font-size:13.5px;line-height:1.55;}
+.log .yr .a{font-family:"Oswald",sans-serif;font-weight:700;color:var(--amber);margin-right:8px;}
+.log .yr small{display:block;color:var(--dim);font-size:11.5px;}
+.log .ev{padding:7px 10px;margin:6px 0;font-size:12.5px;border-left:3px solid var(--amber);background:rgba(0,0,0,.24);border-radius:0 3px 3px 0;}
+.log .ev.bad{border-left-color:var(--clay);}
+.log .ev.blue{border-left-color:var(--sky);}
+.modal{position:fixed;inset:0;background:rgba(4,10,22,.72);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0 0 env(safe-area-inset-bottom,0px);}
+.modal.on{display:flex;}
+.modal .box{background:var(--navy);border-top:3px solid var(--amber);width:100%;max-width:460px;padding:18px 16px 22px;max-height:88vh;overflow-y:auto;}
+.modal h3{font-size:18px;}
+
+/* results */
+.verdict{padding:22px 0 4px;}
+.verdict .big{font-size:27px;font-weight:900;line-height:1.3;}
+.verdict .big em{font-style:normal;color:var(--amber);}
+.nw{white-space:nowrap;}
+.sec h2,.opt b,.verdict .big,.rankbox .rt,.fl .big2,.fl .sm,.hero .lead,#ch-sub{word-break:keep-all;overflow-wrap:anywhere;}
+.verdict .big{font-size:clamp(21px,6.8vw,27px);}
+.badges i{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.opt b,.sec h2,.mini .mt b{word-break:normal;}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.badges i{font-style:normal;font-size:12px;font-weight:900;padding:3px 9px;border-radius:2px;background:var(--amber);color:var(--ink);}
+.badges i.s{background:var(--sky);}
+.badges i.n{background:rgba(242,245,238,.14);color:var(--chalk);font-weight:700;}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.tstats div{background:rgba(0,0,0,.24);border-radius:3px;padding:9px 6px;text-align:center;}
+.tstats b{display:block;font-family:"Oswald",sans-serif;font-weight:700;font-size:21px;line-height:1.15;}
+.tstats s{text-decoration:none;font-size:10.5px;color:var(--dim);}
+details.fold{margin-top:22px;border-top:1px solid var(--line);}
+details.fold summary{list-style:none;cursor:pointer;padding:13px 0 4px;font-weight:900;font-size:18px;display:flex;justify-content:space-between;align-items:center;}
+details.fold summary::-webkit-details-marker{display:none;}
+details.fold summary::after{content:"＋";color:var(--amber);font-size:16px;}
+details.fold[open] summary::after{content:"－";}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;}
+.tbl th{font-family:"Oswald",sans-serif;font-weight:500;font-size:10.5px;letter-spacing:.05em;color:var(--dim);text-align:right;padding:5px 3px;border-bottom:1px solid var(--line);white-space:nowrap;}
+.tbl td{padding:6px 3px;text-align:right;border-bottom:1px solid rgba(242,245,238,.1);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.tbl th.l,.tbl td.l{text-align:left;white-space:normal;line-height:1.35;}
+.tbl tr.me td{background:rgba(255,194,26,.16);font-weight:700;}
+.tbl tr.up td:first-child{color:var(--amber);}
+.tbl tr.po td:first-child{color:var(--sky);}
+.tbl tr.down td:first-child{color:#F09A8D;}
+.tbl tr.el td:first-child{color:#7BE0A1;}
+.overflow{overflow-x:auto;}
+.list{list-style:none;padding:0;margin:8px 0 0;}
+.list li{padding:7px 0;border-bottom:1px solid rgba(242,245,238,.1);font-size:14px;}
+.list li b{color:var(--amber);}
+.rankbox{position:relative;text-align:center;margin-top:16px;background:#0A1A30;border:1.5px solid var(--amber);border-radius:4px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;justify-content:center;}
+.rankbox .hp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 12%;}
+.rankbox::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,26,48,.97) 0%,rgba(10,26,48,.85) 28%,rgba(10,26,48,0) 62%);}
+.rankbox .rkin{position:relative;z-index:1;padding:0 10px 18px;}
+.rankbox .rk{text-shadow:0 3px 14px rgba(0,0,0,.5);}
+.rankbox .rk{font-family:"Oswald",sans-serif;font-size:52px;font-weight:700;line-height:1;color:var(--amber);}
+.rankbox .rt{font-size:18px;font-weight:900;margin-top:8px;}
+.shirts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;}
+.shirts div{text-align:center;}
+.shirts svg{display:block;width:100%;height:auto;}
+.shirts small{display:block;font-size:10.5px;color:var(--dim);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;}
+.cardimg{width:100%;border-radius:4px;margin-top:12px;display:block;}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);text-align:center;line-height:2;}
+.foot a{color:var(--chalk);}
+.fx{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;
+  background:radial-gradient(circle at 50% 40%,#16305A 0,#081428 70%);text-align:center;padding:24px;overflow:hidden;cursor:pointer;
+  padding-top:calc(24px + env(safe-area-inset-top,0px));}
+.fx.on{display:flex;}
+.fxin{width:100%;max-width:420px;}
+.fl{animation:rise .5s cubic-bezier(.2,.8,.3,1) both;margin:6px 0;}
+.fl .k{font-family:"Oswald",sans-serif;font-weight:500;font-size:13px;letter-spacing:.3em;color:var(--amber);}
+.fl .sm{font-size:15px;color:rgba(242,245,238,.82);line-height:1.7;}
+.fl .big2{font-size:25px;font-weight:900;line-height:1.35;}
+.fl .name{font-size:40px;font-weight:900;line-height:1.2;letter-spacing:.04em;}
+.fl .huge{font-size:52px;font-weight:900;line-height:1.1;color:var(--amber);}
+.fl .heart{font-size:64px;color:var(--clay);animation:beat .65s ease-in-out 3;}
+.fl .pill{display:inline-block;background:var(--chalk);color:var(--ink);font-weight:900;font-size:15px;padding:6px 14px;border-radius:3px;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;}
+.fl .pill.g{background:var(--amber);}
+.stamp{display:inline-block;white-space:nowrap;font-size:clamp(26px,9.5vw,44px);font-weight:900;padding:6px 22px;border:5px solid currentColor;border-radius:6px;
+  animation:stamp .45s cubic-bezier(.2,1.4,.4,1) both;transform:rotate(-6deg);}
+.stamp.ok{color:var(--amber);}
+.stamp.ng{color:#F06A55;}
+.stamp.rk{font-family:"Oswald",sans-serif;font-size:72px;border:0;padding:0;color:var(--amber);transform:none;}
+.dots{display:flex;gap:10px;justify-content:center;height:30px;align-items:center;}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--chalk);animation:dot 1s ease-in-out infinite;}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.fl.gold .sm{color:var(--amber);font-weight:900;}
+.fxtap{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:0;right:0;font-size:12px;color:rgba(242,245,238,.45);opacity:0;transition:opacity .3s;}
+.fxtap.on{opacity:1;animation:blink 1.4s ease-in-out infinite;}
+.flashw{position:absolute;inset:0;background:#fff;pointer-events:none;animation:flash .7s ease-out forwards;}
+.flashw.gold{background:var(--amber);}
+.cf{position:absolute;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards;}
+@keyframes rise{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+@keyframes beat{0%,100%{transform:scale(1);}30%{transform:scale(1.35);}60%{transform:scale(.95);}}
+@keyframes pop{from{opacity:0;transform:scale(.4);}to{opacity:1;transform:scale(1);}}
+@keyframes stamp{from{opacity:0;transform:scale(2.6) rotate(-6deg);}to{opacity:1;transform:scale(1) rotate(-6deg);}}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0);}50%{opacity:1;transform:translateY(-7px);}}
+@keyframes flash{from{opacity:.95;}to{opacity:0;}}
+@keyframes blink{50%{opacity:.35;}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+@keyframes slin{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:none;}}
+@keyframes goal{0%{background:rgba(255,194,26,.45);}100%{background:transparent;}}
+@keyframes bump{0%{transform:scale(1);}40%{transform:scale(1.35);color:var(--amber);}100%{transform:scale(1);}}
+.log>*{animation:slin .3s ease-out both;}
+.log .row.goal{animation:slin .3s ease-out both,goal 1.4s ease-out;}
+.scorebar b.pop{animation:bump .45s ease-out;}
+.stat .bar i{transition:width 1s cubic-bezier(.2,.8,.3,1);}
+.opt{animation:rise .4s cubic-bezier(.2,.8,.3,1) both;}
+.opt:nth-child(2){animation-delay:.07s}.opt:nth-child(3){animation-delay:.14s}.opt:nth-child(4){animation-delay:.21s}.opt:nth-child(5){animation-delay:.28s}
+.badges i{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+.hint{font-size:11.5px;color:rgba(242,245,238,.5);margin-top:8px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="topbar"><b>Football Legend Road</b><span id="topstate">ROAD TO LEGEND</span></div>
+<div class="wrap">
+
+<!-- タイトル -->
+<section class="screen on" id="s-title">
+  <div class="hero">
+    <div class="kicker">ROAD TO LEGEND</div>
+    <h1>Football<br>Legend<br>Road</h1>
+    <p class="lead" style="font-weight:900;color:var(--chalk);font-size:19px">生まれた日から、引退の日まで。</p>
+    <p class="lead">少年団か、Jクラブのスクールか。高校か、ユースか。Jリーグか、海外か。選んだ道で、ひとりのサッカー人生が変わっていきます。</p>
+  </div>
+  <ol class="rules">
+    <li><b>生まれた瞬間</b>から始まる。素質は人それぞれで、本当の才能は誰にもわからない</li>
+    <li>小学校・中学・高校と<b>進路を選ぶ</b>。セレクションには落ちることもある</li>
+    <li>毎年<b>練習方針</b>を決めて、伸ばしたい能力を選ぶ</li>
+    <li>プロになったら1シーズンを<b>一気に観戦</b>。出場機会は監督の信頼しだい</li>
+    <li>シーズン中は<b>ケガ・監督交代・ポジション転向</b>などのイベントに答える</li>
+    <li>オフには<b>移籍オファー</b>が届く。活躍すれば<b>欧州</b>からも声がかかる</li>
+    <li>引退すると<b>キャリア総括</b>。通算成績とタイトルで、あなたの選手がどれだけの伝説になったかが決まる</li>
+  </ol>
+  <div id="t-cont" style="display:none">
+    <button class="btn cta" id="btn-continue">つづきから</button>
+    <p class="sub" id="t-contsub" style="margin:8px 0 0"></p>
+  </div>
+  <button class="btn cta" id="btn-new">新しい人生を始める</button>
+  <button class="btn ghost small" id="btn-hof" style="margin-top:10px;display:none">歴代の選手</button>
+  <p class="hint">途中で閉じても、進路を選ぶ画面ごとに自動でセーブされます。</p>
+</section>
+
+<!-- 生誕 -->
+<section class="screen" id="s-birth">
+  <div class="sec">
+    <div class="kicker">BIRTH</div>
+    <h2>選手が生まれます</h2>
+    <p class="sub">名前と出身地を決めてください。素質はランダムです。<br>……名前によっては、何かが起きるかも？</p>
+    <label class="fld">名前<input type="text" id="i-name" maxlength="14" autocomplete="off"></label>
+    <button class="btn ghost small" id="btn-rname" style="margin-top:8px">名前をおまかせ</button>
+    <label class="fld">出身地<select id="i-pref"></select></label>
+    <button class="btn cta" id="btn-born">誕生</button>
+  </div>
+</section>
+
+<!-- 選択（汎用） -->
+<section class="screen" id="s-choice">
+  <div id="ch-top"></div>
+  <div class="sec">
+    <div class="kicker" id="ch-kick"></div>
+    <h2 id="ch-title"></h2>
+    <p class="sub" id="ch-sub"></p>
+    <div id="ch-opts"></div>
+  </div>
+</section>
+
+<!-- 練習方針 -->
+<section class="screen" id="s-train">
+  <div id="tr-card"></div>
+  <div class="sec">
+    <div class="kicker" id="tr-kick">TRAINING</div>
+    <h2>練習方針</h2>
+    <p class="sub" id="tr-sub">重点的に伸ばす能力を2つ選びます。</p>
+    <div class="chips" id="tr-chips"></div>
+    <button class="btn cta" id="btn-train">この方針で進む</button>
+  </div>
+</section>
+
+<!-- 進行（年 or シーズン） -->
+<section class="screen" id="s-tick">
+  <div class="sec" style="margin-top:18px">
+    <div class="kicker" id="tk-kick"></div>
+    <h2 id="tk-title"></h2>
+    <div class="scorebar" id="tk-bar"></div>
+    <div id="tk-chart"></div>
+    <p class="sub" id="tk-sub" style="margin:4px 0 0"></p>
+    <div class="log" id="tk-log"></div>
+    <button class="btn cta" id="btn-skip">最後まで飛ばす</button>
+    <button class="btn cta" id="btn-tknext" style="display:none">次へ</button>
+  </div>
+</section>
+
+<!-- シーズン結果 -->
+<section class="screen" id="s-result">
+  <div class="verdict" id="rs-verdict"></div>
+  <div class="tstats" id="rs-stats"></div>
+  <div id="rs-card"></div>
+  <div id="rs-folds"></div>
+  <button class="btn cta" id="btn-rsnext">オフシーズンへ</button>
+</section>
+
+<!-- キャリア総括 -->
+<section class="screen" id="s-hof">
+  <div class="sec">
+    <div class="kicker">HALL OF FAME</div>
+    <h2>歴代の選手</h2>
+    <p class="sub">この端末で引退した選手たち。タップすると詳しく見られます。</p>
+    <div class="chips" id="hof-sort"></div>
+    <div class="overflow"><table class="tbl" id="hof-t"></table></div>
+    <button class="btn ghost small cta" id="btn-hofback">タイトルに戻る</button>
+  </div>
+</section>
+
+<section class="screen" id="s-end">
+  <div class="verdict" id="en-verdict"></div>
+  <div class="rankbox" id="en-rank"></div>
+  <div class="tstats" id="en-stats"></div>
+  <div id="en-folds"></div>
+  <div class="sec">
+    <h2>人生を残す</h2>
+    <img id="en-img" class="cardimg" alt="キャリアカード">
+    <div class="btnrow">
+      <button class="btn" id="btn-shareimg">画像付きでシェア</button>
+      <button class="btn ghost" id="btn-saveimg">画像を保存</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn small" id="btn-copy">テキストをコピー</button>
+      <a class="btn ghost small" id="btn-x" style="text-align:center;text-decoration:none" target="_blank" rel="noopener">Xでシェア</a>
+    </div>
+  </div>
+  <button class="btn cta" id="btn-again">次の人生へ</button>
+</section>
+
+<div class="foot">
+  <a href="https://kanasama0809.github.io/kanasamagames/" target="_blank" rel="noopener">KanasamaGames</a>
+  ／ <a href="https://kanasama0809.github.io/FCRJ/" target="_blank" rel="noopener">監督版 FCRJ はこちら</a><br>
+  <a href="#" id="btn-reset" style="color:var(--dim)">セーブデータを消す</a>
+</div>
+</div>
+
+<div class="fx" id="fx"></div>
+<div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var rnd=function(n){return Math.floor(Math.random()*n);};
+var pick=function(a){return a[rnd(a.length)];};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+function gauss(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var r=rnd(i+1),t=a[i];a[i]=a[r];a[r]=t;}return a;}
+function pois(l){if(l<=0)return 0;var L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
+function sig(x){return 1/(1+Math.exp(-x));}
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+
+/* ============ データ ============ */
+var SEI='佐藤 鈴木 高橋 田中 渡辺 伊藤 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 斎藤 清水 山崎 池田 橋本 石川 中島 前田 藤田 後藤 岡田 長谷川 村上 近藤 石井 坂本 遠藤 青木 藤井 西村 福田 太田 宮崎 大塚 平野 柴田 神谷 相原 日高 瀬戸 三宅 千葉 大西 小野 堀 森本 矢野 中西 杉山 本田 天野 荒井 飯田 五十嵐 市川 今井 上田 大島 大谷 尾崎 片山 金子 川口 菊地 北村 木下 工藤 黒田 小池 香川 白石 関口 高木 竹内 田村 土屋 永田 西川 野村 服部 早川 樋口 古賀 星野 増田 三浦 宮本 望月 安田 横山 吉川 若林 植田 谷口 小川 酒井 丸山 平井 荒木 久保 南野 遠山'.split(' ');
+var MEI='大翔 蓮 悠真 陽斗 湊 颯太 樹 陸 朝陽 碧 蒼真 歩夢 将真 隼人 龍之介 匠 拓海 海斗 瑛太 智也 圭介 直樹 涼平 亮太 健太 雄大 達也 翔 祐樹 悠斗 誠 遼 駿 航平 大貴 一馬 奏 壮真 玲央 颯真 陽翔 律 大和 陽向 結翔 真人 隼 諒 一真 匠海 涼介 皓 慶 悠仁 光希 大地 翔真 迅 唯斗 颯 晴 暖 蒼 優斗 伊吹 旭 海翔 煌 聖 慧 大雅 玲 光 空 快 凌 啓太 優 陽 昂 拓真 蒼空 侑'.split(' ');
+
+var LEAGUE={
+ 1:'鹿島アンドラーズ:4.6,水戸ホーリーホクッ:3.4,浦和ウッズ:4.5,ジェフユナイデッド千葉:3.5,柏レイソロ:4.2,東京FC:4.1,東京ベルディ:3.7,町田ゼルビヤ:4.3,川崎フロンタレ:4.5,横浜F･マレノス:4.4,清水エスパレス:3.8,名古屋グランペス:4.1,京都サンバ:3.9,ガンバレ大阪:4.2,セレブ大阪:4.0,ビッセル神戸:4.6,ファンタジーノ岡山:3.6,サンフレンチ広島:4.6,アジスタ福岡:3.8,V･レーメン長崎:3.5',
+ 2:'北海道コンサドール札幌:3.4,バンラーメン八戸:2.5,ペカルタ仙台:3.1,ブラブラリッツ秋田:2.7,モンテデオ山形:2.9,FCいわき:2.8,栃木シテイ:2.6,RB大宮アルディジャー:3.1,FC横浜:3.3,湘南ベルマーレン:3.4,バンホーレ甲府:2.9,新潟アルビレックス:3.4,カータレ富山:2.5,ジビロ磐田:3.3,藤枝MEFC:2.7,徳島ボルテス:2.9,今治FC:2.7,ザガン鳥栖:3.2,大分トリニター:3.0,テゲバジャーレ宮崎:2.5',
+ 3:'福島ユナイデッド:1.8,SC栃木:2.1,ザスバ群馬:2.0,相模原SC:1.9,松本山田FC:2.3,AC長野パロセイル:1.9,ツヨーゲン金沢:2.2,岐阜FC:2.1,レレレイ滋賀:1.6,大阪FC:1.9,クラブ奈良:1.8,ガイナレー鳥取:1.8,レノハ山口:2.3,カマターマレ讃岐:1.7,FC愛媛:2.3,高知ユナイデッド:1.7,ギラギラバンツ北九州:2.1,ロワッソ熊本:2.4,鹿児島ユナイデッド:2.2,琉球FC:2.0'};
+var JFL='いわてグルシア盛岡,横浜Y.S.C.C.,SV沖縄,アスルクロロ沼津,鈴鹿ポイントゲッツ,ビアテン三重,ラインデンワ青森,クレアソン新宿,SC南葛,FCティアラ枚方,おいでやす京都,ベルスパ大分,刈谷FC,コバントーレ女川,FC図南･前橋,FC武蔵野シテイ'.split(',');
+var UNIV='ちくば大学:2.2,明示大学:2.1,流通センター大学:2.0,方正大学:1.9,順転堂大学:1.8,松蔭横浜大学:1.9,西洋大学:1.8,酷使感大学:1.7,粉澤大学:1.7,関西学園大学:1.9';
+var STRONGHS='青森山脈高,流通センター大柏高,前橋育栄高,静岡学苑高,東福丘高,市立船場高,尚至高,大律高,昌平山高,神村学苑高,帝郷高,国見丘高'.split(',');
+var PREFS=[['北海道','北海道コンサドール札幌'],['青森','バンラーメン八戸'],['宮城','ペカルタ仙台'],['秋田','ブラブラリッツ秋田'],['山形','モンテデオ山形'],['福島','FCいわき'],['茨城','鹿島アンドラーズ'],['栃木','栃木シテイ'],['群馬','ザスバ群馬'],['埼玉','浦和ウッズ'],['千葉','柏レイソロ'],['東京','東京FC'],['神奈川','川崎フロンタレ'],['新潟','新潟アルビレックス'],['富山','カータレ富山'],['石川','ツヨーゲン金沢'],['山梨','バンホーレ甲府'],['長野','松本山田FC'],['岐阜','岐阜FC'],['静岡','清水エスパレス'],['愛知','名古屋グランペス'],['滋賀','レレレイ滋賀'],['京都','京都サンバ'],['大阪','ガンバレ大阪'],['兵庫','ビッセル神戸'],['奈良','クラブ奈良'],['鳥取','ガイナレー鳥取'],['岡山','ファンタジーノ岡山'],['広島','サンフレンチ広島'],['山口','レノハ山口'],['徳島','徳島ボルテス'],['香川','カマターマレ讃岐'],['愛媛','今治FC'],['高知','高知ユナイデッド'],['福岡','アジスタ福岡'],['佐賀','ザガン鳥栖'],['長崎','V･レーメン長崎'],['熊本','ロワッソ熊本'],['大分','大分トリニター'],['宮崎','テゲバジャーレ宮崎'],['鹿児島','鹿児島ユナイデッド'],['沖縄','琉球FC']];
+var EURO={
+ S:{star:4.8,c:'マンチェスター･ユナイデッド（イングランド）,マンチェスター･シテイ（イングランド）,チョルシー（イングランド）,トットナム（イングランド）,レバプール（イングランド）,アーナセル（イングランド）,バイエレン･ミュンヘン（ドイツ）,ドルトモント（ドイツ）,リアル･マドリード（スペイン）,FCバラセロナ（スペイン）,パリ･ヨンジェルマン（フランス）,ミランAC（イタリア）,インテリ（イタリア）,ジュベントス（イタリア）'},
+ A:{star:4.2,c:'ブレイトン（イングランド）,フランクフルート（ドイツ）,SCフライブルグ（ドイツ）,リアル･ソシエダ（スペイン）,ACモナカ（フランス）,SSラツオ（イタリア）'},
+ B:{star:3.55,c:'セロティック（スコットランド）,ヘイエノールト（オランダ）,スペルティング･リスボン（ポルトガル）,AZアルクマーレ（オランダ）,KRCゲンコ（ベルギー）,ユニオン･サンジロワ（ベルギー）'},
+ C:{star:2.9,c:'セント=トロイデン（ベルギー）,NEDナイメヘン（オランダ）,ポルテモネンセ（ポルトガル）,ザルツブルブルクFG（オーストリア）,FCミッテュラン（デンマーク）,ガラスホッパー･チューリヒ（スイス）'}};
+var ASIAC={
+ 'サウジアラビア':{star:3.6,c:'アル･ヒラヒラル,アル･イテハドウ,アル･アサイー,アル･ナスビ,アル･シャルル'},
+ 'UAE':{star:3.1,c:'アル･アウィン,アル･ワスレル,アル･ジジーラ,アル･ワシダ'},
+ 'タイ':{star:2.5,c:'ブリーラム・ユナイデッド,パトゥム･ユナイデッド,ムアントン･ユナイデッド,バンコク･ユナイデッド'}};
+var ACLOPP='浦項スチールズ,全北現代モタモタズ,FC蔚山HD,ソウルFC,広州壮大,上海下港,山東低山,メルボルン･ビックリー,FCシドニー,ブリーラム・ユナイデッド,ジョホール･ダルスギ･タクジム,アル･ヒラヒラル,アル･イテハドウ,アル･アサイー,アル･ナスビ,アル･アウィン,FCペルセポリス,FCエステグラル'.split(',');
+var LGN={'イングランド':'プレミアリーグ','ドイツ':'ブンデスリーガ','スペイン':'ラ・リーガ','イタリア':'セリエA','フランス':'リーグ・アン','オランダ':'エールディヴィジ','ポルトガル':'プリメイラ・リーガ','ベルギー':'ベルギー1部','スコットランド':'スコティッシュ・プレミアシップ','オーストリア':'オーストリア1部','デンマーク':'デンマーク1部','スイス':'スイス1部','サウジアラビア':'サウジ・プロリーグ','UAE':'UAEプロリーグ','タイ':'タイ・リーグ1'};
+var CUPN={'イングランド':'FAカップ','ドイツ':'DFBポカール','スペイン':'コパ・デル・レイ','イタリア':'コッパ・イタリア','フランス':'クープ・ドゥ・フランス'};
+var BIG5={'イングランド':1,'ドイツ':1,'スペイン':1,'イタリア':1,'フランス':1};
+function lgParam(country){
+ if(BIG5[country])return {m:3.75,sd:.55,n:country==='ドイツ'?18:20};
+ if(country==='サウジアラビア')return {m:3.1,sd:.5,n:18};
+ if(country==='UAE')return {m:2.6,sd:.45,n:14};
+ if(country==='タイ')return {m:2.1,sd:.45,n:16};
+ if(country==='JFL')return {m:.6,sd:.3,n:16};
+ return {m:2.8,sd:.5,n:18};
+}
+var EUROLIST=[];
+(function(){
+ for(var t in EURO)EURO[t].c.split(',').forEach(function(s){
+  var m=s.match(/^(.*)（(.*)）$/);
+  EUROLIST.push({name:m[1],country:m[2],tier:t,star:Math.round((EURO[t].star+((hash(m[1])%41)-20)/100)*100)/100});
+ });
+})();
+function parseDef(str){return str.split(',').map(function(x){var i=x.lastIndexOf(':');return {name:x.slice(0,i),star:parseFloat(x.slice(i+1))};});}
+function coreOf(star){return 59+6*star;}
+
+var AB=['ATK','DEF','PHY','SPD','STA','DRI','POS','JDG'];
+var ABJ={ATK:'攻撃',DEF:'守備',PHY:'フィジカル',SPD:'スピード',STA:'スタミナ',DRI:'ドリブル',POS:'ポジショニング',JDG:'判断力'};
+var POSNAME={GK:'ゴールキーパー',CB:'センターバック',SB:'サイドバック',DM:'ボランチ',CM:'セントラルMF',OM:'トップ下',WG:'ウイング',CF:'センターFW'};
+var W={
+ GK:{ATK:0,DEF:.34,PHY:.16,SPD:.00,STA:.00,DRI:.00,POS:.24,JDG:.26},
+ CB:{ATK:.00,DEF:.34,PHY:.22,SPD:.09,STA:.05,DRI:.00,POS:.18,JDG:.12},
+ SB:{ATK:.05,DEF:.22,PHY:.07,SPD:.20,STA:.16,DRI:.12,POS:.13,JDG:.05},
+ DM:{ATK:.05,DEF:.26,PHY:.13,SPD:.04,STA:.15,DRI:.04,POS:.17,JDG:.16},
+ CM:{ATK:.16,DEF:.08,PHY:.04,SPD:.04,STA:.16,DRI:.12,POS:.18,JDG:.22},
+ OM:{ATK:.22,DEF:.02,PHY:.04,SPD:.10,STA:.06,DRI:.20,POS:.16,JDG:.20},
+ WG:{ATK:.20,DEF:.02,PHY:.02,SPD:.24,STA:.10,DRI:.24,POS:.10,JDG:.08},
+ CF:{ATK:.34,DEF:.00,PHY:.10,SPD:.14,STA:.02,DRI:.12,POS:.20,JDG:.08}};
+var GSH={GK:0,CB:.045,SB:.03,DM:.04,CM:.08,OM:.16,WG:.19,CF:.30};
+var ASH={GK:.004,CB:.02,SB:.09,DM:.06,CM:.14,OM:.22,WG:.19,CF:.11};
+var DEFPOS={GK:1,CB:1,SB:1,DM:1};
+var ADJ={GK:[],CB:['DM','SB'],SB:['CB','WG','DM'],DM:['CB','CM','SB'],CM:['DM','OM'],OM:['CM','CF','WG'],WG:['SB','OM','CF'],CF:['OM','WG']};
+function mainPos(){var c={};(G.seasons||[]).forEach(function(s){c[s.pos]=(c[s.pos]||0)+s.apps;});var b=G.pos,m=-1;for(var k in c)if(c[k]>m){m=c[k];b=k;}return b||G.pos;}
+var TRAITS=[
+ {n:'俊足',r:'N',ab:{SPD:5}},{n:'体が丈夫',r:'N',ab:{PHY:5}},{n:'スタミナ自慢',r:'N',ab:{STA:5}},{n:'器用',r:'N',ab:{DRI:5}},
+ {n:'負けず嫌い',r:'N',ab:{DEF:4,PHY:1}},{n:'冷静',r:'N',ab:{JDG:4,POS:1}},{n:'シュートが大好き',r:'N',ab:{ATK:5}},
+ {n:'声が大きい',r:'N',ab:{POS:3,JDG:2}},{n:'粘り強い',r:'N',ab:{DEF:3,STA:2}},{n:'跳躍力',r:'N',ab:{PHY:3,DEF:2}},
+ {n:'俊足の家系',r:'R',ab:{SPD:7}},{n:'大きな体',r:'R',ab:{PHY:7,DEF:2,SPD:-2}},{n:'器用な足元',r:'R',ab:{DRI:7,ATK:1}},
+ {n:'疲れ知らず',r:'R',ab:{STA:7}},{n:'頭の回転が速い',r:'R',ab:{JDG:6,POS:2}},{n:'視野が広い',r:'R',ab:{JDG:4,DRI:3}},
+ {n:'ゴールへの嗅覚',r:'R',ab:{ATK:5,POS:2}},{n:'対人の強さ',r:'R',ab:{DEF:6,PHY:2}},
+ {n:'スピードスター',r:'SR',ab:{SPD:9,DRI:2}},{n:'鉄人',r:'SR',ab:{STA:6,PHY:5}},{n:'ファンタジスタ',r:'SR',ab:{DRI:7,JDG:4}},
+ {n:'司令塔の眼',r:'SR',ab:{JDG:7,POS:4}},{n:'天性の点取り屋',r:'SR',ab:{ATK:8,POS:3}},{n:'鉄壁',r:'SR',ab:{DEF:8,POS:3}},
+ {n:'両足の魔術師',r:'SR',ab:{DRI:5,ATK:5}},
+ {n:'怪物',r:'SSR',ab:{PHY:6,SPD:6,ATK:3,DEF:3,STA:3,DRI:2,POS:2,JDG:2}},
+ {n:'天才',r:'SSR',ab:{DRI:7,JDG:7,ATK:4,POS:3,SPD:2,STA:1,DEF:1,PHY:1}},
+ {n:'サッカーの申し子',r:'SSR',ab:{ATK:4,DEF:4,PHY:4,SPD:4,STA:4,DRI:4,POS:4,JDG:4}},
+ {n:'百年に一人の逸材',r:'SSR',ab:{ATK:5,DEF:3,PHY:3,SPD:5,STA:3,DRI:5,POS:4,JDG:4}}];
+var RW_BIRTH={N:55,R:30,SR:12,SSR:3},RW_AWAKE={N:30,R:38,SR:24,SSR:8};
+var RLABEL={N:'N',R:'R',SR:'SR',SSR:'SSR',UR:'UR',L:'地元'};
+function drawTrait(w,ex){
+ ex=ex||[];var tot=0,k;for(k in w)tot+=w[k];var x=Math.random()*tot,r='N';
+ for(k in w){x-=w[k];if(x<0){r=k;break;}}
+ var c=TRAITS.filter(function(t){return t.r===r&&ex.indexOf(t.n)<0;});
+ if(!c.length)c=TRAITS.filter(function(t){return ex.indexOf(t.n)<0;});
+ return pick(c);
+}
+function trR(n){return (G.trR&&G.trR[n])||'N';}
+var AGEF={5:.27,6:.30,7:.34,8:.38,9:.42,10:.46,11:.50,12:.54,13:.59,14:.64,15:.69,16:.73,17:.77,18:.81,19:.845,20:.875,21:.90,22:.925,23:.945,24:.965,25:.985};
+function fA(a){return a>=26?1:(AGEF[a]||.27);}
+
+/* ============ 状態 ============ */
+var KEY='flr_save_v1',HOFKEY='flr_hof_v1',SITE='https://kanasama0809.github.io/flr/';
+var G=null, S=null;
+var BIRTH_YEAR=2026;
+
+function abv(k){return G.ab[k];}
+function ovrAt(pos){var w=W[pos],s=0;for(var k in w)s+=w[k]*G.ab[k];return s;}
+function ovr(){
+ if(!G.pos){var s=0;AB.forEach(function(k){s+=G.ab[k];});return Math.round(s/8);}
+ return Math.round(ovrAt(G.pos));
+}
+function rel(){return ovr()-76*fA(G.age);}
+function posLabel(){return G.pos||'—';}
+
+
+/* ============ 隠しコマンド（名前） ============ */
+var EGGS=[
+ {n:['三浦知良','キングカズ','カズ','三浦カズ'],pos:'CF',P:84,tr:['キング','生涯現役'],ab:{STA:8,ATK:4},maxAge:58,decline:.45,msg:'この子は、いつまでもボールを蹴り続ける気がする。'},
+ {n:['中田英寿'],pos:'OM',P:90,tr:['フィジカルモンスター','クールな司令塔'],ab:{PHY:8,JDG:6},msg:'物静かな目が、ずっと遠い世界を見つめていた。'},
+ {n:['中村俊輔'],pos:'OM',P:89,foot:'左足',tr:['魔法の左足','フリーキックの名手'],ab:{ATK:6,DRI:6,JDG:4},msg:'左足で、ガラガラを見事に蹴り上げた。'},
+ {n:['本田圭佑'],pos:'OM',P:88,foot:'左足',tr:['ビッグマウス','鋼のメンタル'],ab:{ATK:6,PHY:5},fame:30,msg:'産声が、やけに自信満々だった。'},
+ {n:['香川真司'],pos:'OM',P:89,tr:['狭い局面の魔術師','俊敏性'],ab:{DRI:8,SPD:4},msg:'小さな体で、誰よりも素早く動く。'},
+ {n:['長友佑都'],pos:'SB',P:86,tr:['無尽蔵のスタミナ','ポジティブ思考'],ab:{STA:10,SPD:5},decline:.7,msg:'一日中ハイハイしても、まったく疲れない。'},
+ {n:['遠藤保仁','ヤット'],pos:'CM',P:87,tr:['コロコロPK','超視野'],ab:{JDG:10,POS:5},decline:.6,msg:'泣きもせず、落ち着いて周りを見渡していた。'},
+ {n:['小野伸二'],pos:'OM',P:93,tr:['天才','ボールは体の一部'],ab:{DRI:10,JDG:6},inj:1.8,msg:'ボールを持たせたら、ぴたりと泣きやんだ。'},
+ {n:['久保建英'],pos:'WG',P:92,foot:'左足',tr:['早熟の天才','左足のドリブラー'],ab:{DRI:8,JDG:4},early:1.12,msg:'まだ赤ちゃんなのに、もう何かが上手い。'},
+ {n:['三笘薫'],pos:'WG',P:90,tr:['1ミリの執念','異次元のドリブル'],ab:{DRI:10,SPD:4},msg:'ゆりかごから、ぎりぎり落ちなかった。'},
+ {n:['遠藤航'],pos:'DM',P:87,tr:['デュエル王','キャプテンシー'],ab:{DEF:8,PHY:4},msg:'おもちゃの取り合いで、一度も負けなかった。'},
+ {n:['冨安健洋'],pos:'CB',P:90,tr:['万能DF','高い身体能力'],ab:{DEF:8,SPD:4},inj:1.5,msg:'どこを任せても、そつなくこなしそうな顔だ。'},
+ {n:['南野拓実'],pos:'WG',P:87,tr:['ゴールへの嗅覚'],ab:{ATK:6,POS:4}},
+ {n:['伊東純也'],pos:'WG',P:87,tr:['爆速'],ab:{SPD:12},msg:'ハイハイが、とんでもなく速い。'},
+ {n:['浅野拓磨'],pos:'CF',P:83,tr:['ジャガー'],ab:{SPD:12},msg:'獲物を狙うような目つきで、ハイハイしている。'},
+ {n:['大迫勇也'],pos:'CF',P:87,tr:['半端ない','ポストプレー'],ab:{ATK:6,PHY:5,POS:4},msg:'……半端ない赤ちゃんだ。'},
+ {n:['岡崎慎司'],pos:'CF',P:85,tr:['ダイビングヘッド','泥臭さ'],ab:{POS:8,STA:5},msg:'頭からベッドに飛び込むのが大好き。'},
+ {n:['釜本邦茂'],pos:'CF',P:93,tr:['伝説のストライカー'],ab:{ATK:12,PHY:5}},
+ {n:['中山雅史','ゴン'],pos:'CF',P:84,tr:['ゴン魂','ムードメーカー'],ab:{STA:6,ATK:5},decline:.7,msg:'病院中を笑顔にする、元気な子だ。'},
+ {n:['川島永嗣'],pos:'GK',P:85,tr:['守護神','語学堪能'],ab:{DEF:6,JDG:4},decline:.6},
+ {n:['楢崎正剛'],pos:'GK',P:86,tr:['日本の壁'],ab:{DEF:6,POS:5},decline:.7},
+ {n:['中澤佑二','ボンバー'],pos:'CB',P:86,tr:['ボンバーヘッド','鉄人'],ab:{DEF:6,PHY:6},inj:.5},
+ {n:['田中マルクス闘莉王','闘莉王'],pos:'CB',P:87,tr:['闘将','点取り屋DF'],ab:{DEF:5,ATK:6}},
+ {n:['内田篤人'],pos:'SB',P:87,tr:['クレバーなSB'],ab:{JDG:6,DRI:4},inj:1.4},
+ {n:['吉田麻也'],pos:'CB',P:86,tr:['キャプテン'],ab:{DEF:6,PHY:4}},
+ {n:['鎌田大地'],pos:'OM',P:88,tr:['飄々としたテクニシャン'],ab:{DRI:6,JDG:6}},
+ {n:['堂安律'],pos:'WG',P:87,foot:'左足',tr:['左足のカットイン'],ab:{ATK:6,DRI:5}},
+ {n:['上田綺世'],pos:'CF',P:87,tr:['生粋のストライカー'],ab:{ATK:9}},
+ {n:['奥寺康彦'],pos:'SB',P:88,tr:['東洋のコンピューター'],ab:{JDG:6,STA:5}},
+ {n:['メッシ','リオネルメッシ'],pos:'WG',P:98,foot:'左足',tr:['神の左足','小さな魔法使い'],ab:{DRI:14,ATK:8},msg:'……生まれる国を、間違えたのかもしれない。'},
+ {n:['クリスティアーノロナウド','Cロナウド','CR7'],pos:'CF',P:97,tr:['ストイック','驚異の跳躍'],ab:{ATK:10,PHY:6},decline:.6,msg:'生まれた瞬間から、腹筋が割れていた。'},
+ {n:['ネイマール'],pos:'WG',P:95,tr:['ジンガ'],ab:{DRI:12},inj:1.6},
+ {n:['マラドーナ'],pos:'OM',P:98,foot:'左足',tr:['神の手','5人抜き'],ab:{DRI:14}},
+ {n:['ペレ'],pos:'CF',P:98,tr:['サッカーの王様'],ab:{ATK:12}},
+ {n:['ジダン'],pos:'OM',P:97,tr:['ルーレット','優雅'],ab:{DRI:8,JDG:8}},
+ {n:['ロナウジーニョ'],pos:'OM',P:96,tr:['笑顔のファンタジスタ'],ab:{DRI:14},decline:1.4},
+ {n:['エムバペ','ムバッペ','エンバペ'],pos:'CF',P:97,tr:['怪物的スピード'],ab:{SPD:14}},
+ {n:['ハーランド','ホーランド'],pos:'CF',P:97,tr:['ゴールマシン'],ab:{ATK:12,PHY:8}},
+ {n:['かなさま','kanasama','kanasamagames'],P:99,tr:['開発者の加護'],ab:{},msg:'開発者の名を名乗る者に、サッカーの神が微笑んだ。'}];
+function normName(s){
+ return String(s).replace(/[\s　・･.．‧_\-]/g,'').toLowerCase()
+  .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+  .replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60);});
+}
+function findEgg(name){
+ var n=normName(name);
+ for(var i=0;i<EGGS.length;i++)for(var j=0;j<EGGS[i].n.length;j++)if(normName(EGGS[i].n[j])===n)return EGGS[i];
+ return null;
+}
+var LOCALT={
+ '北海道':[['雪上ドリブル',{DRI:5,PHY:2}],['広大な大地育ち',{STA:6}]],
+ '青森':[['りんご畑の足腰',{PHY:5,STA:2}],['雪国の粘り',{STA:5,DEF:2}]],
+ '宮城':[['杜の都の冷静さ',{JDG:5,POS:2}],['牛タンパワー',{PHY:6}]],
+ '秋田':[['雪道ダッシュ',{SPD:4,STA:3}],['竿燈の体幹',{PHY:6}]],
+ '山形':[['さくらんぼの器用さ',{DRI:5}],['芋煮会のチームワーク',{POS:5,JDG:1}]],
+ '福島':[['浜通りの潮風',{STA:5}],['会津の頑固さ',{DEF:5,PHY:2}]],
+ '茨城':[['常勝の空気',{JDG:4,POS:3}],['納豆の粘り',{STA:5,DEF:1}]],
+ '栃木':[['日光の山道ラン',{STA:5,SPD:2}],['餃子パワー',{PHY:6}]],
+ '群馬':[['空っ風に負けない',{PHY:4,STA:3}],['峠の切り返し',{DRI:5,SPD:1}]],
+ '埼玉':[['サッカー王国の血',{ATK:3,DRI:3}],['熱狂のスタンド育ち',{JDG:3,ATK:3}]],
+ '千葉':[['浜風のロングキック',{ATK:5}],['房総の俊足',{SPD:5}]],
+ '東京':[['都会の駆け引き',{JDG:5,POS:1}],['ストリートサッカー',{DRI:5,ATK:1}]],
+ '神奈川':[['湘南の砂浜ダッシュ',{SPD:4,STA:3}],['港町のテクニック',{DRI:5}]],
+ '新潟':[['豪雪の足腰',{PHY:5,STA:1}],['米どころのスタミナ',{STA:6}]],
+ '富山':[['立山の高地トレ',{STA:6}],['富山湾の冷静さ',{JDG:4,POS:2}]],
+ '石川':[['加賀の繊細なタッチ',{DRI:5,JDG:1}],['能登の粘り強さ',{DEF:4,STA:2}]],
+ '山梨':[['富士山の高地トレ',{STA:6}],['ぶどう畑の器用さ',{DRI:4,JDG:1}]],
+ '長野':[['信州の高地トレ',{STA:6}],['雪山スキーのバランス',{PHY:3,DRI:3}]],
+ '岐阜':[['長良川の流れ読み',{POS:5,JDG:1}],['山国の足腰',{PHY:5}]],
+ '静岡':[['サッカー王国のDNA',{DRI:4,ATK:3}],['茶どころの落ち着き',{JDG:5}]],
+ '愛知':[['ものづくりの正確さ',{JDG:3,ATK:3}],['尾張の勝負強さ',{ATK:5}]],
+ '滋賀':[['琵琶湖の広い視野',{JDG:5,POS:1}],['近江の堅実さ',{DEF:4,POS:2}]],
+ '京都':[['古都の駆け引き',{JDG:5}],['京の雅なタッチ',{DRI:5}]],
+ '大阪':[['浪速のど根性',{PHY:3,STA:3}],['ノリと勢い',{ATK:4,SPD:2}]],
+ '兵庫':[['港町の国際感覚',{JDG:4,DRI:2}],['六甲おろしの脚力',{SPD:5}]],
+ '奈良':[['鹿と追いかけっこ',{SPD:5,STA:1}],['古都のじっくり型',{POS:5}]],
+ '鳥取':[['砂丘ダッシュ',{PHY:4,STA:4}],['大山の澄んだ空気',{STA:5,JDG:1}]],
+ '岡山':[['晴れの国の太陽',{STA:5}],['桃太郎の勇気',{ATK:3,DEF:3}]],
+ '広島':[['お好み焼きの粘り',{STA:4,PHY:2}],['サッカーどころの英才',{POS:4,JDG:2}]],
+ '山口':[['関門海峡の荒波',{PHY:5}],['維新の行動力',{SPD:3,ATK:3}]],
+ '徳島':[['阿波踊りのステップ',{DRI:5,SPD:1}],['渦潮のターン',{DRI:4,JDG:2}]],
+ '香川':[['うどん県の粘り腰',{PHY:3,STA:3}],['讃岐の手打ちタッチ',{DRI:5}]],
+ '愛媛':[['みかん畑の段々坂',{STA:5,PHY:2}],['瀬戸内のしなやかさ',{DRI:4,SPD:1}]],
+ '高知':[['坂本龍馬ばりの大志',{ATK:4,JDG:2}],['太平洋の荒波',{PHY:5}]],
+ '福岡':[['屋台仕込みの会話力',{JDG:4,POS:2}],['博多の祭り魂',{STA:3,PHY:3}]],
+ '佐賀':[['干潟ダッシュ',{PHY:4,SPD:2}],['焼き物の繊細さ',{DRI:5}]],
+ '長崎':[['坂の街の足腰',{STA:4,PHY:3}],['異国情緒のテクニック',{DRI:5}]],
+ '熊本':[['火の国の情熱',{ATK:5}],['阿蘇の雄大さ',{PHY:4,STA:2}]],
+ '大分':[['温泉で即回復',{STA:6}],['豊後の粘り',{DEF:4,STA:2}]],
+ '宮崎':[['キャンプ地育ち',{STA:3,SPD:3}],['日向の太陽',{STA:5}]],
+ '鹿児島':[['薩摩の気迫',{PHY:3,DEF:3}],['桜島の噴火力',{ATK:5}]],
+ '沖縄':[['南国のリズム',{DRI:5,SPD:1}],['海人の体幹',{PHY:5}]]};
+function newGame(name,prefIdx){
+ var P=clamp(Math.round(70+gauss()*7),55,88);
+ var legend=Math.random()<.012;if(legend)P=91+rnd(5);
+ var t1=drawTrait(RW_BIRTH),t2=drawTrait(RW_BIRTH,[t1.n]);
+ var foot=Math.random()<.05?'両足':(Math.random()<.24?'左足':'右足');
+ var egg=findEgg(name);
+ if(egg){P=egg.P;legend=P>=95;if(egg.foot)foot=egg.foot;}
+ var pfx=PREFS[prefIdx][0],lt0=pick(LOCALT[pfx]||[['地元の誇り',{STA:3,JDG:2}]]);
+ var t3=Math.random()<.3?{n:lt0[0],r:'L',ab:lt0[1],loc:1}:drawTrait(RW_BIRTH,[t1.n,t2.n]);
+ var tr=egg?egg.tr.slice(0,2).map(function(n){return {n:n,r:'UR',ab:{}};}):[t1,t2];
+ if(tr.length<2)tr.push(t2);
+ tr.push(t3);
+ var pot={},ab={};
+ AB.forEach(function(k){
+  var b=P+gauss()*(egg?3:4.5);
+  if(egg){if(egg.ab[k])b+=egg.ab[k];}
+  tr.forEach(function(t){if(t.ab[k])b+=t.ab[k];});
+  if(foot==='両足'&&k==='DRI')b+=3;
+  pot[k]=clamp(b,35,99);
+  ab[k]=clamp(pot[k]*fA(6)*(egg&&egg.early||1)+gauss()*1.5,8,60);
+ });
+ var pf=PREFS[prefIdx];
+ G={v:1,name:name,pref:pf[0],home:pf[1],age:6,year:BIRTH_YEAR+6,foot:foot,traits:tr.map(function(t){return t.n;}),
+  P:P,legend:legend,pot:pot,ab:ab,pos:null,focus:['ATK','SPD'],fame:0,path:{},youth:[],
+  club:null,seasons:[],titles:[],awards:[],caps:0,capGoals:0,intl:[],former:{},peak:0,
+  lg:null,aclClubs:[],clQual:{},lastRating:6.4,phase:'birthcard',called:false,offers:null};
+ G.faceSeed=1+rnd(2000000000);
+ G.traits=tr.map(function(t){return t.n;});G.trR={};tr.forEach(function(t){G.trR[t.n]=t.r;});
+ G.localTrait=t3.loc?t3.n:null;G.awakenN=0;
+ if(egg){
+  G.egg={pos:egg.pos||null,maxAge:egg.maxAge||0,decline:egg.decline||1,inj:egg.inj||1,msg:egg.msg||'……どこかで聞いたことのある名前だ。',early:egg.early||0};
+  if(egg.fame)G.fame=egg.fame;
+ }
+ initLeague();
+ G.peak=ovr();
+}
+function initLeague(){
+ G.lg={};
+ [1,2,3].forEach(function(d){G.lg[d]=parseDef(LEAGUE[d]).map(function(c){return {name:c.name,base:c.star,star:c.star};});});
+ G.aclClubs=['ビッセル神戸','サンフレンチ広島','鹿島アンドラーズ'];
+}
+function findJ(name){for(var d=1;d<=3;d++){for(var i=0;i<G.lg[d].length;i++)if(G.lg[d][i].name===name)return {div:d,c:G.lg[d][i]};}return null;}
+function allJ(){var a=[];for(var d=1;d<=3;d++)G.lg[d].forEach(function(c){a.push({name:c.name,star:c.star,div:d});});return a;}
+function clubStar(){
+ if(!G.club)return 2;
+ if(G.club.kind==='J'){var f=findJ(G.club.name);return f?f.c.star:2;}
+ return G.club.star;
+}
+function clubCore(){return coreOf(clubStar());}
+function clubDiv(){if(G.club&&G.club.kind==='J'){var f=findJ(G.club.name);return f?f.div:3;}return 0;}
+function lgName(){
+ if(!G.club)return '';
+ if(G.club.kind==='J')return 'J'+clubDiv();
+ if(G.club.kind==='JFL')return 'JFL';
+ return LGN[G.club.country]||'リーグ';
+}
+function clubLabel(c){
+ c=c||G.club;if(!c)return '';
+ if(c.kind==='J'){var f=findJ(c.name);return c.name+'（J'+(f?f.div:'?')+'）';}
+ if(c.kind==='EU'||c.kind==='AS')return c.name+'（'+c.country+'）';
+ if(c.kind==='JFL')return c.name+'（JFL）';
+ return c.name;
+}
+
+function save(phase){
+ G.phase=phase;
+ try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}
+}
+function loadSave(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function clearSave(){try{localStorage.removeItem(KEY);}catch(e){}}
+
+/* ============ 画面 ============ */
+function show(id){
+ document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===id);});
+ window.scrollTo(0,0);
+}
+function setTop(t){$('topstate').textContent=t;}
+function statusTop(){
+ var t=G.age+'歳';
+ if(G.club)t+='　'+G.club.name;
+ else if(G.team)t+='　'+G.team;
+ setTop(t);
+}
+
+function cardHTML(prev,opt){
+ opt=opt||{};
+ var o=ovr(),d=prev?o-prev.ovr:0;
+ var h='<div class="card'+(opt.enter?' enter':'')+'"><div class="head"><div class="nm">';
+ h+='<span class="pos">'+(G.pos||'未定')+'</span>';
+ h+='<div class="pname">'+esc(G.name)+'</div>';
+ h+='<div class="pmeta">'+G.age+'歳・'+G.pref+'出身・'+G.foot+(G.club?'<br>'+esc(clubLabel()):(G.team?'<br>'+esc(G.team):''))+(G.club&&G.num!=null?'<br><span class="nw">背番号 '+G.num+'</span>'+(G.loan?'・<span class="nw">レンタル中（保有：'+esc(G.loan.parent.name)+'）</span>':''):'')+(G.club?'<br><span class="nw">年俸 '+yenS(contract().sal)+'</span>・<span class="nw">市場価格 '+yenS(mvOf())+'</span>':'')+'</div>';
+ h+='</div><div class="ovr"><b>'+o+'</b><em>OVERALL</em>'+(prev&&d!==0?'<i class="'+(d<0?'dn':'')+'">'+(d>0?'+':'')+d+'</i>':'')+'</div></div>';
+ h+='<div>'+G.traits.map(function(t){var r=trR(t);return '<span class="tag r'+r+'"><em>'+RLABEL[r]+'</em>'+esc(t)+'</span>';}).join('')+(G.fame>=60?'<span class="tag gold">注目の的</span>':G.fame>=30?'<span class="tag gold">注目株</span>':'')+'</div>';
+ if(!opt.noStats){
+  h+='<div class="stats">';
+  AB.forEach(function(k){
+   var v=Math.round(G.ab[k]),hi=G.focus.indexOf(k)>=0;
+   var dd=prev?v-Math.round(prev.ab[k]):0;
+   h+='<div class="stat"><s>'+ABJ[k]+'</s><div class="bar"><i class="'+(hi?'hi':'')+'" style="width:'+v+'%"></i></div><u>'+v+(dd?'<em class="'+(dd<0?'dn':'')+'">'+(dd>0?'+':'')+dd+'</em>':'')+'</u></div>';
+  });
+  h+='</div>';
+ }
+ return h+'</div>';
+}
+function miniHTML(){
+ return '<div class="mini"><div class="mo">'+ovr()+'</div><div class="mt"><b>'+esc(G.name)+'</b>　'+(G.pos||'')+'<small>'+G.age+'歳　'+esc(G.club?clubLabel():(G.team||G.pref+'出身'))+'</small></div></div>';
+}
+function animCard(root,prev){
+ if(!prev)return;
+ var bars=root.querySelectorAll('.stat .bar i');
+ bars.forEach(function(b,i){var to=b.style.width;b.style.transition='none';b.style.width=Math.round(prev.ab[AB[i]])+'%';b.dataset.to=to;});
+ var ob=root.querySelector('.ovr b');var o1=parseInt(ob.textContent,10),o0=prev.ovr;ob.textContent=o0;
+ setTimeout(function(){
+  bars.forEach(function(b){b.style.transition='';b.style.width=b.dataset.to;});
+  var t0=performance.now();
+  (function tick(t){var k=Math.min(1,(t-t0)/900);ob.textContent=Math.round(o0+(o1-o0)*k);if(k<1)requestAnimationFrame(tick);})(t0);
+ },350);
+}
+function radarSVG(cur,base){
+ var n=8,cx=150,cy=122,R=78,ang=function(k){return -Math.PI/2+k*2*Math.PI/n;};
+ function pt(i,v){var r=R*clamp((v-10)/89,.03,1);return (cx+Math.cos(ang(i))*r).toFixed(1)+','+(cy+Math.sin(ang(i))*r).toFixed(1);}
+ var s='<svg viewBox="0 0 300 250" class="radar">';
+ for(var g=1;g<=4;g++){var ps=[];for(var i=0;i<n;i++){var r=R*g/4;ps.push((cx+Math.cos(ang(i))*r).toFixed(1)+','+(cy+Math.sin(ang(i))*r).toFixed(1));}s+='<polygon points="'+ps.join(' ')+'" fill="none" stroke="rgba(242,245,238,.18)"/>';}
+ for(var j=0;j<n;j++)s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(ang(j))*R).toFixed(1)+'" y2="'+(cy+Math.sin(ang(j))*R).toFixed(1)+'" stroke="rgba(242,245,238,.14)"/>';
+ if(base)s+='<polygon points="'+AB.map(function(k,i){return pt(i,base[k]);}).join(' ')+'" fill="rgba(143,211,255,.12)" stroke="#8FD3FF" stroke-dasharray="4 3" stroke-width="1.5"/>';
+ s+='<polygon class="cur" points="'+AB.map(function(k,i){return pt(i,cur[k]);}).join(' ')+'" fill="rgba(255,194,26,.38)" stroke="#FFC21A" stroke-width="2.5"/>';
+ AB.forEach(function(k,i){
+  var lx=cx+Math.cos(ang(i))*(R+34),ly=cy+Math.sin(ang(i))*(R+22),v=Math.round(cur[k]),d=base?v-Math.round(base[k]):0;
+  s+='<text x="'+lx.toFixed(1)+'" y="'+(ly-5).toFixed(1)+'" text-anchor="middle" font-size="11" fill="rgba(242,245,238,.8)" font-weight="700">'+ABJ[k]+'</text>';
+  s+='<text x="'+lx.toFixed(1)+'" y="'+(ly+10).toFixed(1)+'" text-anchor="middle" font-size="13" font-family="Oswald,sans-serif" font-weight="700" fill="#FFC21A">'+v+(d>0?'<tspan fill="#7BE0A1" font-size="10"> +'+d+'</tspan>':d<0?'<tspan fill="#F09A8D" font-size="10"> '+d+'</tspan>':'')+'</text>';
+ });
+ return s+'</svg>';
+}
+function snap(){return {ovr:ovr(),age:G.age,ab:JSON.parse(JSON.stringify(G.ab))};}
+
+/* 汎用選択 */
+function choose(o){
+ $('ch-top').innerHTML=o.card===false?'':(o.full?cardHTML(null,{enter:true}):miniHTML());
+ $('ch-kick').textContent=o.kick||'';
+ $('ch-title').textContent=o.title;
+ $('ch-sub').innerHTML=o.sub||'';
+ var box=$('ch-opts');box.innerHTML='';
+ o.opts.forEach(function(op){
+  var b=document.createElement('button');b.className='opt'+(op.main?' main':'');
+  b.innerHTML='<b>'+op.t+'</b>'+(op.d?'<span>'+op.d+'</span>':'')+(op.tags&&op.tags.length?'<div class="ot">'+op.tags.map(function(t){return '<i class="'+(t[1]||'')+'">'+t[0]+'</i>';}).join('')+'</div>':'');
+  if(op.disabled)b.disabled=true;
+  b.onclick=function(){op.fn();};
+  box.appendChild(b);
+ });
+ statusTop();
+ show('s-choice');
+}
+function modal(o){
+ var box=$('modal-box');
+ box.innerHTML='<div class="kicker">'+(o.kick||'EVENT')+'</div><h3>'+o.title+'</h3><p class="sub" style="margin:8px 0 0">'+(o.sub||'')+'</p><div></div>';
+ var c=box.lastChild;
+ o.opts.forEach(function(op){
+  var b=document.createElement('button');b.className='opt';
+  b.innerHTML='<b>'+op.t+'</b>'+(op.d?'<span>'+op.d+'</span>':'');
+  b.onclick=function(){$('modal').classList.remove('on');op.fn();};
+  c.appendChild(b);
+ });
+ $('modal').classList.add('on');
+}
+
+/* ============ 顔の自動生成 ============ */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mixHex(a,b,k){
+ var pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
+ var r=Math.round(((pa>>16)&255)*(1-k)+((pb>>16)&255)*k),g=Math.round(((pa>>8)&255)*(1-k)+((pb>>8)&255)*k),bl=Math.round((pa&255)*(1-k)+(pb&255)*k);
+ return '#'+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1);
+}
+var SKINS=['#F4D4B8','#EECAA8','#E6BD98','#DDAF88','#D1A07A','#C48F6A'];
+function faceGenes(seed){
+ var R=mulberry(seed);
+ var r=function(a,b){return a+(b-a)*R();};
+ var g={
+  skin:SKINS[Math.floor(R()*SKINS.length)],
+  fw:r(60,70),jaw:r(.58,.8),chin:r(0,8),fh:r(0,6),
+  eyeW:r(12.5,16),eyeH:r(4.6,7.2),eyeTilt:r(-6,7),eyeGap:r(.38,.46),lid:R()<.55,
+  browT:r(3,5.6),browA:r(-4,10),browL:r(20,27),browArc:r(-2,4),
+  noseW:r(9,14),noseL:r(20,30),
+  mouthW:r(15,21),lip:r(2.5,5),
+  earS:r(.9,1.15),
+  hair:Math.floor(R()*7),hairC:R()<.7?'#17120F':'#2E2219',
+  dye:R(),dyeC:R()<.6?'#6E4428':'#B8904E',
+  beard:R(),beardT:Math.floor(R()*3),bald:R(),
+  jersey:null,seed:seed
+ };
+ return g;
+}
+function faceSVG(seed,age,opt){
+ opt=opt||{};
+ var g=faceGenes(seed),uid='f'+seed%100000+'_'+age+(opt.k||'');
+ var baby=age<=1,kid=age<13,teen=age>=13&&age<18;
+ var skin=g.skin,skinD=mixHex(skin,'#7A4A30',.28),skinL=mixHex(skin,'#FFFFFF',.35),skinDD=mixHex(skin,'#5A3020',.5);
+ var hairC=g.hairC;
+ if(age>=19&&age<31&&g.dye>.82)hairC=g.dyeC;
+ if(age>=36)hairC=mixHex(hairC,'#9A9A98',Math.min(.75,(age-35)*.09));
+ var cx=100;
+ // プロポーション
+ var fw=baby?74:kid?g.fw+4-(age-6)*.3:g.fw;
+ var jaw=baby?.92:kid?Math.min(.95,g.jaw+.18):teen?g.jaw+.06:g.jaw;
+ var top=baby?50:44-g.fh*.3, bot=baby?178:kid?182+(age-6)*.5:197+g.chin;
+ var ey=baby?128:kid?126-(age-6)*.5:118, ny=baby?150:kid?150:146+g.noseL*.15, my=baby?163:kid?166:170+g.chin*.3;
+ var eyeS=baby?1.2:kid?1.18-(age-6)*.02:1;
+ var noseS=baby?.55:kid?.7+(age-6)*.03:teen?.92:1;
+ var cheekY=(top+bot)/2+8;
+ function P(x,y){return (cx+x).toFixed(1)+','+y.toFixed(1);}
+ function M(x,y){return (cx-x).toFixed(1)+','+y.toFixed(1);}
+ var jw=fw*jaw;
+ var face='M'+P(0,top)+' C'+P(fw*.9,top)+' '+P(fw,top+22)+' '+P(fw,ey-8)+' C'+P(fw,cheekY+8)+' '+P(jw+8,bot-30)+' '+P(jw,bot-18)+' C'+P(jw*.55,bot-4)+' '+P(14,bot)+' '+P(0,bot)
+  +' C'+M(14,bot)+' '+M(jw*.55,bot-4)+' '+M(jw,bot-18)+' C'+M(jw+8,bot-30)+' '+M(fw,cheekY+8)+' '+M(fw,ey-8)+' C'+M(fw,top+22)+' '+M(fw*.9,top)+' '+M(0,top)+'Z';
+ var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"'+(opt.w?' width="'+opt.w+'" height="'+Math.round(opt.w*1.2)+'"':'')+'>';
+ s+='<defs>'
+  +'<radialGradient id="sk'+uid+'" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="'+skinL+'"/><stop offset=".55" stop-color="'+skin+'"/><stop offset="1" stop-color="'+skinD+'"/></radialGradient>'
+  +'<linearGradient id="nk'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+skinDD+'"/><stop offset=".45" stop-color="'+skinD+'"/><stop offset="1" stop-color="'+skin+'"/></linearGradient>'
+  +'<linearGradient id="hr'+uid+'" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="'+mixHex(hairC,'#FFFFFF',.18)+'"/><stop offset=".5" stop-color="'+hairC+'"/><stop offset="1" stop-color="'+mixHex(hairC,'#000000',.35)+'"/></linearGradient>'
+  +'<radialGradient id="ir'+uid+'" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#6B4A32"/><stop offset=".7" stop-color="#2E1E14"/><stop offset="1" stop-color="#140C08"/></radialGradient>'
+  +'<clipPath id="fc'+uid+'"><path d="'+face+'"/></clipPath>'
+  +'</defs>';
+ // 首・ユニフォーム
+ var jc=opt.jersey||'#2B4C7E',jd=mixHex(jc,'#000000',.3);
+ if(!baby){
+  s+='<path d="M'+P(-24,bot-30)+' L'+P(24,bot-30)+' L'+P(27,232)+' L'+P(-27,232)+'Z" fill="url(#nk'+uid+')"/>';
+  s+='<path d="M0,240 C4,214 30,204 62,198 L'+P(-22,bot+6)+' L'+P(0,bot+30)+' L'+P(22,bot+6)+' L138,198 C170,204 196,214 200,240Z" fill="'+jc+'"/>';
+  s+='<path d="M'+P(-22,bot+6)+' L'+P(0,bot+30)+' L'+P(22,bot+6)+'" fill="none" stroke="'+jd+'" stroke-width="5"/>';
+ }else{
+  s+='<path d="M10,240 C20,200 60,188 100,188 C140,188 180,200 190,240Z" fill="#F2F0E8"/>';
+ }
+ // 耳
+ var ex=fw-1.5, ery=ey+10;
+ [-1,1].forEach(function(sd){
+  var x=cx+sd*ex;
+  s+='<ellipse cx="'+x.toFixed(1)+'" cy="'+ery+'" rx="'+(8*g.earS).toFixed(1)+'" ry="'+(15*g.earS).toFixed(1)+'" fill="'+skinD+'"/>';
+  s+='<ellipse cx="'+(x+sd*1.5).toFixed(1)+'" cy="'+ery+'" rx="'+(4*g.earS).toFixed(1)+'" ry="'+(9*g.earS).toFixed(1)+'" fill="'+skinDD+'" opacity=".45"/>';
+ });
+ // 顔
+ s+='<path d="'+face+'" fill="url(#sk'+uid+')"/>';
+ s+='<g clip-path="url(#fc'+uid+')">';
+ // 頬の陰影・あごの影
+ s+='<ellipse cx="'+(cx-fw*.78)+'" cy="'+(cheekY+10)+'" rx="16" ry="30" fill="'+skinDD+'" opacity=".12"/>';
+ s+='<ellipse cx="'+(cx+fw*.78)+'" cy="'+(cheekY+10)+'" rx="16" ry="30" fill="'+skinDD+'" opacity=".12"/>';
+ [-1,1].forEach(function(sd){s+='<ellipse cx="'+(cx+sd*fw*.5)+'" cy="'+(ey+16)+'" rx="13" ry="7" fill="'+skinL+'" opacity=".28"/>';});
+ if(!baby)s+='<ellipse cx="'+cx+'" cy="'+(ey-30)+'" rx="'+fw+'" ry="14" fill="'+skinDD+'" opacity=".16"/>';
+ s+='<path d="M'+(cx-2.5)+','+(ny+6)+' L'+(cx-2)+','+(my-3)+' M'+(cx+2.5)+','+(ny+6)+' L'+(cx+2)+','+(my-3)+'" stroke="'+skinDD+'" stroke-width="1" opacity="'+(baby?0:.18)+'"/>';
+ if(baby||kid)[-1,1].forEach(function(sd){s+='<ellipse cx="'+(cx+sd*fw*.55)+'" cy="'+(ny+6)+'" rx="12" ry="7" fill="#F08A7A" opacity="'+(baby?.4:.18)+'"/>';});
+ // ひげ
+ if(age>=24&&g.beard>.55){
+  var bo=Math.min(.55,.25+(age-24)*.03)*(g.beardT===0?.6:1);
+  var bc=mixHex(hairC,skin,.25);
+  if(g.beardT===2)s+='<path d="M'+P(-jw-2,ny)+' C'+P(-jw-2,bot-10)+' '+P(-10,bot+4)+' '+P(0,bot+4)+' C'+P(10,bot+4)+' '+P(jw+2,bot-10)+' '+P(jw+2,ny)+' L'+P(fw,ny-6)+' L'+P(fw,bot)+' L'+P(-fw,bot)+'Z" fill="'+bc+'" opacity="'+bo+'"/>';
+  else s+='<path d="M'+P(-jw*.9,my-6)+' C'+P(-jw*.8,bot-4)+' '+P(-8,bot+2)+' '+P(0,bot+2)+' C'+P(8,bot+2)+' '+P(jw*.8,bot-4)+' '+P(jw*.9,my-6)+' C'+P(12,my+4)+' '+P(-12,my+4)+' '+P(-jw*.9,my-6)+'Z" fill="'+bc+'" opacity="'+bo+'"/>';
+  s+='<path d="M'+P(-g.mouthW*.7,my-7)+' Q'+P(0,my-12)+' '+P(g.mouthW*.7,my-7)+' L'+P(g.mouthW*.6,my-4)+' Q'+P(0,my-7)+' '+P(-g.mouthW*.6,my-4)+'Z" fill="'+bc+'" opacity="'+(bo*1.1)+'"/>';
+ }
+ s+='</g>';
+ // しわ
+ if(age>=32){
+  var wo=Math.min(.35,(age-31)*.04);
+  s+='<path d="M'+P(-g.noseW*.9,ny+6)+' Q'+P(-g.noseW*1.6,my-2)+' '+P(-g.mouthW*.85,my+4)+'M'+P(g.noseW*.9,ny+6)+' Q'+P(g.noseW*1.6,my-2)+' '+P(g.mouthW*.85,my+4)+'" stroke="'+skinDD+'" stroke-width="1.4" fill="none" opacity="'+wo+'"/>';
+  if(age>=36)s+='<path d="M'+P(-22,ey-30)+' Q'+P(0,ey-33)+' '+P(22,ey-30)+'M'+P(-16,ey-25)+' Q'+P(0,ey-27)+' '+P(16,ey-25)+'" stroke="'+skinDD+'" stroke-width="1.1" fill="none" opacity="'+wo+'"/>';
+ }
+ // 目
+ var gap=fw*g.eyeGap, ew=g.eyeW*eyeS, eh=g.eyeH*eyeS;
+ [-1,1].forEach(function(sd){
+  var x=cx+sd*gap, t=g.eyeTilt*sd*-1;
+  s+='<g transform="rotate('+t.toFixed(1)+' '+x.toFixed(1)+' '+ey+')">';
+  if(baby){
+   s+='<path d="M'+(x-ew*.8)+','+ey+' Q'+x+','+(ey+eh*1.3)+' '+(x+ew*.8)+','+ey+'" stroke="#3A2418" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  }else{
+   var eye='M'+(x-ew)+','+ey+' Q'+(x-ew*.3)+','+(ey-eh*1.25)+' '+(x+ew*.25)+','+(ey-eh)+' Q'+(x+ew*.8)+','+(ey-eh*.6)+' '+(x+ew)+','+(ey+.5)+' Q'+(x+ew*.2)+','+(ey+eh*.95)+' '+(x-ew)+','+ey+'Z';
+   s+='<path d="M'+(x-ew-3)+','+(ey-1)+' Q'+x+','+(ey-eh*2.2)+' '+(x+ew+3)+','+(ey-1)+'" fill="'+skinD+'" opacity=".35"/>';
+   s+='<path d="'+eye+'" fill="#F7F3EE"/>';
+   s+='<clipPath id="e'+uid+sd+'"><path d="'+eye+'"/></clipPath>';
+   var ir=eh*1.05;
+   s+='<g clip-path="url(#e'+uid+sd+')"><circle cx="'+(x+sd*.6)+'" cy="'+(ey-.6)+'" r="'+ir.toFixed(1)+'" fill="url(#ir'+uid+')"/><circle cx="'+(x+sd*.6)+'" cy="'+(ey-.6)+'" r="'+(ir*.45).toFixed(1)+'" fill="#0A0605"/><circle cx="'+(x+sd*.6-ir*.35)+'" cy="'+(ey-ir*.45)+'" r="'+(ir*.25).toFixed(1)+'" fill="#fff" opacity=".9"/>'
+    +'<path d="M'+(x-ew)+','+(ey-eh*1.3)+' L'+(x+ew)+','+(ey-eh*1.3)+' L'+(x+ew)+','+(ey-eh*.55)+' L'+(x-ew)+','+(ey-eh*.55)+'Z" fill="'+skinDD+'" opacity=".18"/></g>';
+   s+='<path d="M'+(x-ew-.5)+','+(ey+.3)+' Q'+(x-ew*.3)+','+(ey-eh*1.3)+' '+(x+ew*.25)+','+(ey-eh*1.05)+' Q'+(x+ew*.8)+','+(ey-eh*.65)+' '+(x+ew+.8)+','+(ey+.8)+'" stroke="#1A0F0A" stroke-width="2.3" fill="none" stroke-linecap="round"/>';
+   if(g.lid)s+='<path d="M'+(x-ew*.6)+','+(ey-eh*1.35)+' Q'+(x+ew*.1)+','+(ey-eh*1.85)+' '+(x+ew*.85)+','+(ey-eh*.95)+'" stroke="'+skinDD+'" stroke-width="1" fill="none" opacity=".55"/>';
+   s+='<path d="M'+(x-ew*.7)+','+(ey+eh*.85)+' Q'+x+','+(ey+eh*1.25)+' '+(x+ew*.7)+','+(ey+eh*.7)+'" stroke="'+skinDD+'" stroke-width=".9" fill="none" opacity=".3"/>';
+  }
+  s+='</g>';
+  // 眉
+  if(!baby){
+   var by=ey-eh-9-(kid?1:0), bl=g.browL*(kid?.85:1), bt=g.browT*(kid?.75:1)*(age>=38?.85:1);
+   var bx0=x-sd*bl*.25, bx1=x+sd*bl*.75;
+   var a=g.browA*(sd), yo=by-g.browA*.5;
+   var bd='M'+(x-sd*bl*.55)+','+(by+1.5)+' Q'+(x+sd*bl*.1)+','+(yo-g.browArc-bt*.4)+' '+(x+sd*bl*.6)+','+(by-g.browA*.3)+' L'+(x+sd*bl*.6)+','+(by-g.browA*.3+bt*.6)+' Q'+(x+sd*bl*.1)+','+(yo-g.browArc+bt*.7)+' '+(x-sd*bl*.55)+','+(by+1.5+bt)+'Z';
+   s+='<path d="'+bd+'" fill="'+mixHex(hairC,'#000000',.1)+'" opacity=".92"/>';
+  }
+ });
+ // 鼻
+ var nw=g.noseW*noseS, nl=g.noseL*noseS;
+ if(!baby)s+='<path d="M'+(cx-3)+','+(ny-nl)+' Q'+(cx-5)+','+(ny-nl*.4)+' '+(cx-nw*.45)+','+(ny-2)+'" stroke="'+skinDD+'" stroke-width="1.2" fill="none" opacity=".35"/>';
+ s+='<ellipse cx="'+cx+'" cy="'+(ny-3)+'" rx="'+(nw*.35).toFixed(1)+'" ry="'+(nw*.3).toFixed(1)+'" fill="'+skinL+'" opacity=".55"/>';
+ s+='<path d="M'+(cx-nw*.55)+','+(ny-1)+' Q'+(cx-nw*.62)+','+(ny+3.5)+' '+(cx-nw*.2)+','+(ny+3)+' Q'+cx+','+(ny+5)+' '+(cx+nw*.2)+','+(ny+3)+' Q'+(cx+nw*.62)+','+(ny+3.5)+' '+(cx+nw*.55)+','+(ny-1)+'" stroke="'+skinDD+'" stroke-width="1.6" fill="none" opacity=".6" stroke-linecap="round"/>';
+ // 口
+ var mw=g.mouthW*(baby?.6:kid?.8:1), lp=g.lip*(baby?.8:1);
+ var lipC=mixHex(skin,'#B04A44',.42);
+ if(baby){s+='<path d="M'+(cx-mw*.6)+','+my+' Q'+cx+','+(my+7)+' '+(cx+mw*.6)+','+my+'" stroke="'+mixHex(lipC,'#000',.2)+'" stroke-width="2" fill="'+lipC+'" stroke-linecap="round"/>';}
+ else{
+  s+='<path d="M'+(cx-mw*.5)+','+(my+.5)+' Q'+cx+','+(my+lp*1.9)+' '+(cx+mw*.5)+','+(my+.5)+' Q'+cx+','+(my+lp*.6)+' '+(cx-mw*.5)+','+(my+.5)+'Z" fill="'+lipC+'" opacity=".75"/>';
+  s+='<path d="M'+(cx-mw*.5)+','+(my+.5)+' Q'+(cx-mw*.2)+','+(my-lp*.5)+' '+cx+','+(my-.2)+' Q'+(cx+mw*.2)+','+(my-lp*.5)+' '+(cx+mw*.5)+','+(my+.5)+'" fill="'+mixHex(lipC,'#000',.12)+'" opacity=".6"/>';
+  s+='<path d="M'+(cx-mw*.52)+','+(my+.6)+' Q'+cx+','+(my+1.6)+' '+(cx+mw*.52)+','+(my+.6)+'" stroke="#5A2A22" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+  s+='<path d="M'+(cx-mw*.25)+','+(my+lp*2.3)+' Q'+cx+','+(my+lp*2.7)+' '+(cx+mw*.25)+','+(my+lp*2.3)+'" stroke="'+skinDD+'" stroke-width="1" fill="none" opacity=".3"/>';
+ }
+ // 髪
+ s+=hairSVG(g,age,{cx:cx,fw:fw,top:top,ey:ey,uid:uid,baby:baby,kid:kid});
+ return s+'</svg>';
+}
+function hairSVG(g,age,o){
+ var cx=o.cx,fw=o.fw,top=o.top,ey=o.ey,f='url(#hr'+o.uid+')';
+ function P(x,y){return (cx+x).toFixed(1)+','+y.toFixed(1);}
+ if(o.baby){
+  return '<path d="M'+P(-8,top+4)+' Q'+P(-2,top-12)+' '+P(6,top-6)+' Q'+P(0,top-2)+' '+P(4,top+6)+'" stroke="#2A1E16" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ }
+ var st=o.kid?(g.hair%2===0?1:0):g.hair;
+ var recede=(age>=33&&g.bald>.6)?Math.min(14,(age-32)*1.6):0;
+ var hl=ey-34+recede; // 生え際
+ var cap='M'+P(-fw-3,ey+2)+' C'+P(-fw-5,top-10)+' '+P(-fw*.5,top-20)+' '+P(0,top-21)+' C'+P(fw*.5,top-20)+' '+P(fw+5,top-10)+' '+P(fw+3,ey+2)
+  +' L'+P(fw-1,ey-6)+' C'+P(fw-4,hl+2)+' '+P(fw*.55,hl-4)+' '+P(0,hl-2)+' C'+P(-fw*.55,hl-4)+' '+P(-fw+4,hl+2)+' '+P(-fw+1,ey-6)+'Z';
+ var s='';
+ switch(st){
+  case 0: // 短髪
+   s='<path d="'+cap+'" fill="'+f+'"/>';
+   break;
+  case 1: // 前髪下ろし
+   s='<path d="'+cap+'" fill="'+f+'"/>';
+   var fr='M'+P(-fw+2,ey-8)+' C'+P(-fw*.6,top-4)+' '+P(fw*.6,top-4)+' '+P(fw-2,ey-8);
+   for(var i=0;i<=6;i++){var xx=fw-2-(fw*2-4)*i/6;fr+=' L'+P(xx,ey-14-((i%2)?7:0)+(o.kid?2:0));}
+   s+='<path d="'+fr+'Z" fill="'+f+'"/>';
+   break;
+  case 2: // 坊主
+   s='<path d="'+cap.replace(/top-2[01]/g,'top-6')+'" fill="'+f+'" opacity=".62"/>';
+   s='<path d="M'+P(-fw-1,ey-2)+' C'+P(-fw-2,top-4)+' '+P(-fw*.5,top-10)+' '+P(0,top-10)+' C'+P(fw*.5,top-10)+' '+P(fw+2,top-4)+' '+P(fw+1,ey-2)+' L'+P(fw-1,ey-8)+' C'+P(fw-4,hl+4)+' '+P(fw*.5,hl)+' '+P(0,hl+1)+' C'+P(-fw*.5,hl)+' '+P(-fw+4,hl+4)+' '+P(-fw+1,ey-8)+'Z" fill="'+f+'" opacity=".6"/>';
+   break;
+  case 3: // 七三
+   s='<path d="'+cap+'" fill="'+f+'"/>';
+   s+='<path d="M'+P(-fw*.35,top-18)+' C'+P(fw*.4,top-30)+' '+P(fw+8,top-8)+' '+P(fw+2,ey-12)+' C'+P(fw*.4,top+2)+' '+P(-fw*.1,top-2)+' '+P(-fw*.35,top-18)+'Z" fill="'+f+'"/>';
+   s+='<path d="M'+P(-fw*.35,top-18)+' Q'+P(-fw*.38,top-6)+' '+P(-fw*.4,hl-2)+'" stroke="'+mixHex(g.hairC,'#000',.4)+'" stroke-width="1.2" fill="none" opacity=".5"/>';
+   break;
+  case 4: // ツンツン
+   s='<path d="'+cap+'" fill="'+f+'"/>';
+   var sp='M'+P(-fw-2,top+10);
+   for(var j=0;j<=8;j++){var x2=-fw-2+(fw*2+4)*j/8,yy=top-20-Math.sin(j/8*Math.PI)*8;sp+=' L'+P(x2-4,yy+12)+' L'+P(x2,yy-6);}
+   sp+=' L'+P(fw+2,top+10)+'Z';
+   s+='<path d="'+sp+'" fill="'+f+'"/>';
+   break;
+  case 5: // ツーブロック（上ボリューム）
+   s='<path d="'+cap+'" fill="'+f+'" opacity=".55"/>';
+   s+='<path d="M'+P(-fw+6,hl+2)+' C'+P(-fw-2,top-22)+' '+P(fw+2,top-30)+' '+P(fw-4,hl)+' C'+P(fw*.3,hl-8)+' '+P(-fw*.4,hl-6)+' '+P(-fw+6,hl+2)+'Z" fill="'+f+'"/>';
+   break;
+  case 6: // 長め
+   s='<path d="M'+P(-fw-6,ey+30)+' C'+P(-fw-10,top-14)+' '+P(-fw*.5,top-22)+' '+P(0,top-22)+' C'+P(fw*.5,top-22)+' '+P(fw+10,top-14)+' '+P(fw+6,ey+30)+' L'+P(fw-2,ey+28)+' C'+P(fw-1,ey-4)+' '+P(fw*.5,hl+4)+' '+P(0,hl+6)+' C'+P(-fw*.5,hl+4)+' '+P(-fw+1,ey-4)+' '+P(-fw+2,ey+28)+'Z" fill="'+f+'"/>';
+   break;
+ }
+ // 毛流れ
+ if(st!==2){
+  var R=mulberry(g.seed+7),ids='hc'+o.uid;
+  var paths=s.match(/d="[^"]+"/g)||[];
+  var clip='<clipPath id="'+ids+'">'+paths.map(function(d){return '<path '+d+'/>';}).join('')+'</clipPath>';
+  var str='';
+  for(var k=0;k<16;k++){
+   var x0=-fw+R()*fw*2, x1=x0*1.15+(R()-.5)*14, y1=st===6?ey+26:hl+6;
+   str+='<path d="M'+P(x0*.4,top-24)+' Q'+P(x0,top-6)+' '+P(x1,y1)+'" stroke="'+(R()<.6?mixHex(g.hairC,'#000',.5):'#FFFFFF')+'" stroke-width="'+(.8+R()*1.2).toFixed(1)+'" fill="none" opacity="'+(R()<.6?.35:.1)+'"/>';
+  }
+  s+=clip+'<g clip-path="url(#'+ids+')">'+str+'</g>';
+ }
+ // ハイライト
+ if(st!==2)s+='<path d="M'+P(-fw*.4,top-12)+' Q'+P(0,top-20)+' '+P(fw*.4,top-12)+'" stroke="#FFFFFF" stroke-width="3" fill="none" opacity=".12" stroke-linecap="round"/>';
+ return s;
+}
+
+var JPAL=['#B22234','#1E4FA0','#E8B800','#0B7A3E','#E86A10','#6A2C91','#1A1A1A','#EDEDED','#0096C7','#8B1D2C','#C8102E','#123E7C'];
+/* クラブカラー：[メイン, サブ, 柄] 柄 s=無地 v=縦じま h=横じま half=左右 */
+var CLUBCOL={
+ '鹿島アンドラーズ':['#B4001E','#0A1A40','s'],'水戸ホーリーホクッ':['#0B3D91','#FFFFFF','s'],'浦和ウッズ':['#E60012','#111111','s'],
+ 'ジェフユナイデッド千葉':['#FFE100','#008940','s'],'柏レイソロ':['#FFE600','#111111','s'],'東京FC':['#1A3C8F','#E60012','v'],
+ '東京ベルディ':['#00913A','#FFFFFF','s'],'町田ゼルビヤ':['#0057B7','#FFFFFF','s'],'川崎フロンタレ':['#22A3DD','#111111','v'],
+ '横浜F･マレノス':['#0B4DA2','#E60012','s'],'清水エスパレス':['#F28C00','#0B3D91','s'],'名古屋グランペス':['#D7002A','#FFB400','s'],
+ '京都サンバ':['#6A1F8A','#FFFFFF','s'],'ガンバレ大阪':['#0A3E9C','#111111','v'],'セレブ大阪':['#E8417E','#0B2A6B','s'],
+ 'ビッセル神戸':['#8E0E27','#111111','s'],'ファンタジーノ岡山':['#A6192E','#FFFFFF','s'],'サンフレンチ広島':['#53308C','#FFFFFF','s'],
+ 'アジスタ福岡':['#15214A','#B9BCC0','s'],'V･レーメン長崎':['#0B4EA2','#F39800','s'],
+ '北海道コンサドール札幌':['#D7000F','#111111','v'],'バンラーメン八戸':['#007A3D','#FFFFFF','s'],'ペカルタ仙台':['#F7C300','#0B3D91','s'],
+ 'ブラブラリッツ秋田':['#0050A4','#FFFFFF','s'],'モンテデオ山形':['#003F98','#FFFFFF','s'],'FCいわき':['#D7000F','#0B3D91','s'],
+ '栃木シテイ':['#14284B','#FFFFFF','s'],'RB大宮アルディジャー':['#F15A22','#0B3D91','s'],'FC横浜':['#38A9E0','#FFFFFF','s'],
+ '湘南ベルマーレン':['#00A04A','#0068B7','v'],'バンホーレ甲府':['#0B3D91','#C8102E','v'],'新潟アルビレックス':['#F26B1D','#0B3D91','s'],
+ 'カータレ富山':['#0057B8','#FFFFFF','s'],'ジビロ磐田':['#6FAEE0','#0B3D91','s'],'藤枝MEFC':['#6A3C93','#FFFFFF','s'],
+ '徳島ボルテス':['#0A2D8C','#FFFFFF','s'],'今治FC':['#0B3B8C','#FFD200','s'],'ザガン鳥栖':['#4AA3DF','#E5007F','s'],
+ '大分トリニター':['#003F98','#F7C600','s'],'テゲバジャーレ宮崎':['#E85A9B','#FFFFFF','s'],
+ '福島ユナイデッド':['#D7000F','#111111','s'],'SC栃木':['#FFD400','#0B3D91','s'],'ザスバ群馬':['#14284B','#FFD200','s'],
+ '相模原SC':['#00843D','#FFFFFF','s'],'松本山田FC':['#006A3E','#FFFFFF','s'],'AC長野パロセイル':['#F08300','#0B3D91','s'],
+ 'ツヨーゲン金沢':['#D7000F','#FFFFFF','s'],'岐阜FC':['#008B45','#FFFFFF','s'],'レレレイ滋賀':['#1A4DA8','#6A3C93','s'],
+ '大阪FC':['#7EC8EB','#111111','v'],'クラブ奈良':['#0B3D91','#D7000F','s'],'ガイナレー鳥取':['#7AC143','#FFFFFF','s'],
+ 'レノハ山口':['#F26722','#FFFFFF','s'],'カマターマレ讃岐':['#7FC4E8','#14284B','s'],'FC愛媛':['#F39800','#0B3D91','s'],
+ '高知ユナイデッド':['#8B1E3F','#00843D','s'],'ギラギラバンツ北九州':['#FFE100','#D7000F','s'],'ロワッソ熊本':['#D7000F','#FFFFFF','s'],
+ '鹿児島ユナイデッド':['#14284B','#FFFFFF','s'],'琉球FC':['#9E2A2F','#FFFFFF','s'],
+ 'いわてグルシア盛岡':['#FFFFFF','#D7000F','s'],'横浜Y.S.C.C.':['#5BB4E5','#14284B','s'],'SV沖縄':['#14284B','#FFD200','s'],
+ 'アスルクロロ沼津':['#0057B7','#7EC8EB','s'],'鈴鹿ポイントゲッツ':['#0057B7','#00843D','s'],'ビアテン三重':['#F08300','#FFFFFF','s'],
+ 'ラインデンワ青森':['#0057B7','#FFFFFF','s'],'クレアソン新宿':['#5B2C83','#FFFFFF','s'],'SC南葛':['#FFFFFF','#0B3D91','s'],
+ 'FCティアラ枚方':['#7EC8EB','#14284B','s'],'おいでやす京都':['#3B1F6B','#FFD200','s'],'ベルスパ大分':['#D7000F','#FFFFFF','s'],
+ '刈谷FC':['#FFFFFF','#D7000F','s'],'コバントーレ女川':['#0047AB','#FFFFFF','s'],'FC図南･前橋':['#2E7D32','#FFFFFF','s'],
+ 'FC武蔵野シテイ':['#0057B7','#FFD200','s'],
+ 'マンチェスター･ユナイデッド':['#DA020E','#FFFFFF','s'],'マンチェスター･シテイ':['#6CABDD','#FFFFFF','s'],'チョルシー':['#034694','#FFFFFF','s'],
+ 'トットナム':['#FFFFFF','#132257','s'],'レバプール':['#C8102E','#FFFFFF','s'],'アーナセル':['#EF0107','#FFFFFF','s'],
+ 'バイエレン･ミュンヘン':['#DC052D','#FFFFFF','s'],'ドルトモント':['#FDE100','#111111','s'],'リアル･マドリード':['#FFFFFF','#00529F','s'],
+ 'FCバラセロナ':['#A50044','#004D98','v'],'パリ･ヨンジェルマン':['#004170','#DA291C','s'],'ミランAC':['#FB090B','#111111','v'],
+ 'インテリ':['#0068A8','#111111','v'],'ジュベントス':['#FFFFFF','#111111','v'],'ブレイトン':['#0057B8','#FFFFFF','v'],
+ 'フランクフルート':['#111111','#E1000F','s'],'SCフライブルグ':['#E2001A','#111111','s'],'リアル･ソシエダ':['#0067B1','#FFFFFF','v'],
+ 'ACモナカ':['#E51B22','#FFFFFF','half'],'SSラツオ':['#87D8F7','#FFFFFF','s'],'セロティック':['#018749','#FFFFFF','h'],
+ 'ヘイエノールト':['#E30613','#FFFFFF','half'],'スペルティング･リスボン':['#008057','#FFFFFF','h'],'AZアルクマーレ':['#DB0021','#FFFFFF','s'],
+ 'KRCゲンコ':['#0050A0','#FFFFFF','s'],'ユニオン･サンジロワ':['#FFE500','#0057B8','s'],'セント=トロイデン':['#FFD200','#0057B8','s'],
+ 'NEDナイメヘン':['#D7000F','#00843D','v'],'ポルテモネンセ':['#111111','#FFFFFF','v'],'ザルツブルブルクFG':['#FFFFFF','#D7000F','s'],
+ 'FCミッテュラン':['#111111','#D7000F','s'],'ガラスホッパー･チューリヒ':['#0057B7','#FFFFFF','half'],
+ 'アル･ヒラヒラル':['#0050A0','#FFFFFF','s'],'アル･イテハドウ':['#FFD200','#111111','v'],'アル･アサイー':['#FFFFFF','#00843D','s'],
+ 'アル･ナスビ':['#FFD700','#0B3D91','s'],'アル･シャルル':['#FFFFFF','#111111','s'],'アル･アウィン':['#6D2077','#FFFFFF','s'],
+ 'アル･ワスレル':['#FFD200','#111111','s'],'アル･ジジーラ':['#D7000F','#111111','s'],'アル･ワシダ':['#7A1F2B','#14284B','s'],
+ 'ブリーラム・ユナイデッド':['#14284B','#F39800','s'],'パトゥム･ユナイデッド':['#0057B7','#FFFFFF','s'],'ムアントン･ユナイデッド':['#D7000F','#111111','s'],
+ 'バンコク･ユナイデッド':['#00843D','#FFFFFF','s']};
+function clubCol(name){return CLUBCOL[name]||[JPAL[hash(name||'x')%JPAL.length],'#FFFFFF','s'];}
+function lum(h){var n=parseInt(h.slice(1),16);return (.299*((n>>16)&255)+.587*((n>>8)&255)+.114*(n&255))/255;}
+function jerseyColor(){var n=G.club?G.club.name:(G.team||G.pref);return clubCol(n)[0];}
+function faceOf(age,w){if(G.faceSeed==null)G.faceSeed=hash(G.name)+1;return faceSVG(G.faceSeed,age==null?G.age:age,{w:w,jersey:jerseyColor(),k:'w'+w});}
+
+/* ============ 演出 ============ */
+function fitLine(el,box){
+ var max=Math.min(box.clientWidth,window.innerWidth-40)-6;
+ var fs=parseFloat(getComputedStyle(el).fontSize),min=el.classList.contains('big2')?16:20;
+ el.style.whiteSpace='nowrap';
+ var w=function(){return el.classList.contains('stamp')?el.offsetWidth:el.scrollWidth;};
+ while(w()>max&&fs>min){fs-=1;el.style.fontSize=fs+'px';}
+ if(w()>max)el.style.whiteSpace='normal';
+}
+function fxLine(it){
+ var d=document.createElement('div');d.className='fl '+(it.cls||'');d.innerHTML=it.html;return d;
+}
+function flash(el,gold){var f=document.createElement('div');f.className='flashw'+(gold?' gold':'');el.appendChild(f);setTimeout(function(){f.remove();},800);}
+function confetti(el){
+ var cols=['#FFC21A','#F2F5EE','#8FD3FF','#D0412C','#7BE0A1'];
+ for(var i=0;i<46;i++){var c=document.createElement('i');c.className='cf';c.style.left=(Math.random()*100)+'%';c.style.background=pick(cols);
+  c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.5)+'s';c.style.transform='rotate('+rnd(360)+'deg)';el.appendChild(c);
+  (function(c){setTimeout(function(){c.remove();},4200);})(c);}
+}
+function fx(items,done){
+ if(window.__NOFX){if(done)done();return;}
+ var el=$('fx');el.innerHTML='<div class="fxin"></div><div class="fxtap">タップで進む</div>';el.classList.add('on');
+ var box=el.firstChild,i=0,timer=null,fin=false,fins=[];
+ function put(it,quick){
+  if(it.replace)box.innerHTML='';
+  if(it.html!=null){var d=fxLine(it);if(quick)d.style.animation='none';box.appendChild(d);
+   d.querySelectorAll('.stamp,.big2,.huge,.name').forEach(function(e){fitLine(e,box);});
+   if(it.run){var f=it.run(d,quick);if(f)fins.push(f);}}
+  if(!quick){if(it.flash)flash(el,it.flash==='gold');if(it.confetti)confetti(el);}
+ }
+ function next(){
+  if(i>=items.length){fin=true;el.querySelector('.fxtap').classList.add('on');return;}
+  var it=items[i++];put(it,false);
+  timer=setTimeout(next,it.wait==null?750:it.wait);
+ }
+ el.onclick=function(){
+  if(!fin){clearTimeout(timer);fins.forEach(function(f){f();});fins=[];var hadConf=false;while(i<items.length){var it=items[i++];if(it.confetti)hadConf=true;put(it,true);}
+   if(hadConf)confetti(el);fin=true;el.querySelector('.fxtap').classList.add('on');return;}
+  el.classList.remove('on');el.onclick=null;el.innerHTML='';if(done)done();
+ };
+ timer=setTimeout(next,200);
+}
+function K(t){return '<div class="k">'+t+'</div>';}
+function SM(t){return '<div class="sm">'+t+'</div>';}
+var DOTS='<div class="dots"><i></i><i></i><i></i></div>';
+function judge(label,pass,okTxt,ngTxt,onPass,onFail){
+ fx([{html:K(label),wait:600},{html:SM('結果は…'),wait:500},{html:DOTS,wait:1600},
+  {replace:true,html:K(label),wait:0},
+  pass?{html:'<div class="stamp ok">'+okTxt+'</div>',flash:true,confetti:true,wait:500}:{html:'<div class="stamp ng">'+ngTxt+'</div>',wait:500}],
+  pass?onPass:onFail);
+}
+
+/* ============ 成長 ============ */
+function growYear(env,play){
+ var a=G.age;
+ AB.forEach(function(k){
+  var cur=G.ab[k],g=0;
+  if(a<27)G.pot[k]=clamp(G.pot[k]+(env-1)*3+(play-1)*2,30,99);
+  var tgt=G.pot[k]*fA(a+1)*(G.egg&&G.egg.early&&a<20?G.egg.early:1);
+  if(a<30){g=(tgt-cur)*.8*env*play;if(g<0)g*=.25;g+=gauss()*.7;}
+  if(G.focus.indexOf(k)>=0&&a<32&&cur<tgt+3){g+=.7;G.pot[k]=Math.min(99,G.pot[k]+.2);}
+  if(a>=29){
+   var phys=(k==='SPD'||k==='STA'||k==='PHY'),ment=(k==='JDG'||k==='POS');
+   var d=phys?(a-28)*.55+.3:ment?(a>=33?(a-32)*.4:-.3):(a>=30?(a-29)*.32+.1:0);
+   g-=d*(.7+Math.random()*.6)*(G.egg?G.egg.decline:1);
+  }
+  G.ab[k]=clamp(cur+g,1,99);
+ });
+ var oc=ovr();if(oc>=G.peak||!G.peakAb){G.peakAb=JSON.parse(JSON.stringify(G.ab));G.peakAge=G.age+1;}
+ G.peak=Math.max(G.peak,oc);
+}
+function applyFx(fx){
+ if(!fx)return;
+ if(fx.ab)for(var k in fx.ab){G.ab[k]=clamp(G.ab[k]+fx.ab[k],1,99);}
+ if(fx.pot)for(var k2 in fx.pot){G.pot[k2]=clamp(G.pot[k2]+fx.pot[k2],30,99);}
+ if(fx.fame)G.fame=clamp(G.fame+fx.fame,0,100);
+}
+
+/* ============ 少年期 ============ */
+var RES=['県大会初戦敗退','県ベスト16','県ベスト8','県ベスト4','県準優勝','全国大会出場','全国ベスト8','全国準優勝','全国優勝'];
+var YENV={
+ shonen:{env:.96,lv:0},machi:{env:1.0,lv:.6},jsch:{env:1.05,lv:1.3},
+ bukatsu:{env:.96,lv:0},machiJ:{env:1.0,lv:.6},jy:{env:1.08,lv:1.4},
+ localhs:{env:.97,lv:0},stronghs:{env:1.06,lv:1.7},youth:{env:1.08,lv:1.4},
+ univ:{env:1.02,lv:1}};
+var TOURN={elem:'全日本U-12選手権',bukatsu:'全国中学校大会',machiJ:'クラブユースU-15',jy:'高円宮杯U-15',localhs:'高校選手権',stronghs:'高校選手権',youth:'クラブユース選手権',univ:'インカレ'};
+function homeDivFactor(){var f=findJ(G.home);return f?(f.div===1?1:f.div===2?.6:.3):.3;}
+
+function startLife(){
+ G.team=null;
+ choose({kick:'AGE 6',title:'サッカーを始める',full:true,
+  sub:G.pref+'で育った'+esc(G.name)+'は6歳。どこでボールを蹴りますか？',
+  opts:[
+   {t:'地元の少年団',d:'友だちと楽しく。試合にはたくさん出られる。',tags:[['確実に入れる']],fn:function(){enterElem('shonen');}},
+   {t:'街クラブ',d:'技術を重視する指導。少年団より練習はハード。',tags:[['確実に入れる']],fn:function(){enterElem('machi');}},
+   {t:esc(G.home)+'のスクール',d:'Jクラブのアカデミー。<b>セレクションあり</b>。合格すれば最高の環境。',tags:[['セレクション','r']],main:true,fn:function(){
+     var p=clamp(.28+rel()*.07+homeDivFactor()*.05,.1,.85);
+     judge('SELECTION',Math.random()<p,'合格','不合格',function(){enterElem('jsch',true);},function(){
+      choose({kick:'AGE 6',title:'セレクション不合格…',sub:'今回は縁がありませんでした。どこでプレーしますか？',
+       opts:[{t:'地元の少年団',fn:function(){enterElem('shonen');}},{t:'街クラブ',fn:function(){enterElem('machi');}}]});
+     });
+   }}]});
+ save('birthcard');
+}
+function teamNameFor(kind){
+ switch(kind){
+  case 'shonen':return G.pref+'中央サッカー少年団';
+  case 'machi':return 'FC'+G.pref+'ジュニア';
+  case 'jsch':return G.home+' U-12';
+  case 'bukatsu':return G.pref+'市立第一中';
+  case 'machiJ':return 'FC'+G.pref+'ジュニアユース';
+  case 'jy':return G.home+' U-15';
+  case 'localhs':return G.pref+'県立'+pick(['北','南','東','西','中央','第一'])+'高';
+  case 'stronghs':return pick(STRONGHS);
+  case 'youth':return G.home+' U-18';
+ }
+ return '';
+}
+function enterElem(kind,passed){
+ G.path.elem=kind;G.team=teamNameFor(kind);
+ if(passed)G.youth.push({age:6,t:'セレクション合格！ '+G.team+'に入団',g:1});
+ youthEvent('elem',function(){training('elemA');});
+}
+
+/* 少年期イベント */
+var YEV={
+ elem:[
+  {title:'水泳も習わない？',sub:'親から、水泳教室にも通わないかと言われた。',opts:[
+   {t:'水泳も習う',d:'体力がつく（スタミナ・フィジカル↑）',fx:{pot:{STA:3,PHY:2}}},
+   {t:'サッカー一本',d:'ボールを触る時間を増やす（ドリブル・攻撃↑）',fx:{pot:{DRI:3,ATK:2}}}]},
+  {title:'公園でのボール遊び',sub:'放課後、何をして過ごす？',opts:[
+   {t:'壁当てで黙々と練習',d:'キックの精度が上がる（攻撃・判断↑）',fx:{pot:{ATK:2,JDG:2}}},
+   {t:'年上と鬼ごっこやミニゲーム',d:'足の速さと強さが身につく（スピード・フィジカル↑）',fx:{pot:{SPD:3,PHY:1}}}]},
+  {title:'テレビで見た海外サッカー',sub:'世界のスーパースターのプレーに夢中になった。',opts:[
+   {t:'ドリブラーに憧れる',d:'（ドリブル・スピード↑）',fx:{pot:{DRI:3,SPD:1}}},
+   {t:'名ボランチに憧れる',d:'（判断・ポジショニング↑）',fx:{pot:{JDG:2,POS:2}}}]}],
+ jhs:[
+  {title:'成長痛がきた',sub:'ひざが痛い。背がぐんぐん伸びている。',opts:[
+   {t:'しっかり休む',d:'体が大きくなる（フィジカル↑、今年の成長は控えめ）',fx:{pot:{PHY:4},ab:{ATK:-1,DRI:-1}}},
+   {t:'我慢して練習を続ける',d:'技術を磨けるがケガのリスク',fx:'risk'}]},
+  {title:'フットサル大会に誘われた',sub:'友だちのチームが助っ人を探している。',opts:[
+   {t:'参加する',d:'狭い場所での技術が磨かれる（ドリブル・判断↑）',fx:{pot:{DRI:3,JDG:2}}},
+   {t:'断って走り込み',d:'（スピード・スタミナ↑）',fx:{pot:{SPD:2,STA:3}}}]},
+  {title:'トレセンに推薦された',sub:'地域トレセンのコーチの目に留まった。',opts:[
+   {t:'喜んで参加',d:'刺激を受ける（全体↑、注目度↑）',fx:{pot:{ATK:1,DEF:1,JDG:1,POS:1},fame:6}},
+   {t:'チームの練習を優先',d:'チームでの連携が深まる（ポジショニング↑）',fx:{pot:{POS:3}}}]}],
+ hs:[
+  {title:'キャプテンを任されたい？',sub:'監督から、新チームのキャプテンを打診された。',opts:[
+   {t:'引き受ける',d:'責任感が育つ（判断・ポジショニング↑、注目度↑）',fx:{pot:{JDG:3,POS:2},fame:4}},
+   {t:'プレーに専念したい',d:'（攻撃・ドリブル↑）',fx:{pot:{ATK:2,DRI:2}}}]},
+  {title:'筋トレを始める？',sub:'体の線の細さを指摘された。',opts:[
+   {t:'本格的に始める',d:'（フィジカル↑、スピード少し↓）',fx:{pot:{PHY:5,SPD:-1}}},
+   {t:'しなやかさを優先',d:'（スピード・ドリブル↑）',fx:{pot:{SPD:2,DRI:2}}}]},
+  {title:'年代別代表の合宿',sub:'U-17日本代表候補の合宿に呼ばれた。チームの大会と日程がかぶる。',cond:function(){return rel()>3;},opts:[
+   {t:'代表合宿に参加',d:'世界を知る（全体↑・注目度↑↑）',fx:{pot:{ATK:1,DEF:1,JDG:2,POS:1,SPD:1},fame:12}},
+   {t:'チームの大会を優先',d:'仲間との絆（判断↑、注目度↑）',fx:{pot:{JDG:2},fame:4}}]}],
+ univ:[
+  {title:'教職課程を取る？',sub:'引退後の人生も考えて、教員免許の勉強をするか迷っている。',opts:[
+   {t:'取る',d:'考える力がつく（判断↑、練習時間は減る）',fx:{pot:{JDG:3,STA:-1}}},
+   {t:'サッカー漬け',d:'（全体↑）',fx:{pot:{ATK:1,DEF:1,SPD:1,DRI:1}}}]},
+  {title:'Jクラブの練習に参加',sub:'特別指定選手の候補として、Jクラブの練習に呼ばれた。',opts:[
+   {t:'参加する',d:'プロのスピードに触れる（全体↑・注目度↑）',fx:{pot:{SPD:1,JDG:2,POS:1},fame:8}},
+   {t:'大学の大会を優先',d:'（注目度↑）',fx:{fame:4}}]}]
+};
+function youthEvent(stage,next){
+ var pool=YEV[stage].filter(function(e){return !e.cond||e.cond();});
+ var ev=pick(pool);
+ choose({kick:'EVENT',title:ev.title,sub:ev.sub,
+  opts:ev.opts.map(function(op){return {t:op.t,d:op.d,fn:function(){
+   if(op.fx==='risk'){
+    if(Math.random()<.35){applyFx({pot:{SPD:-2,STA:-2}});G.youth.push({age:G.age,t:'無理がたたってケガ。半年プレーできなかった',bad:1});}
+    else applyFx({pot:{DRI:3,ATK:2}});
+   }else applyFx(op.fx);
+   next();}};})});
+}
+
+/* 練習方針 */
+var trainNext=null;
+function training(tag){
+ save('train:'+tag);
+ trainNext=tag;
+ $('tr-card').innerHTML=cardHTML(null);
+ $('tr-kick').textContent='TRAINING — '+G.age+'歳';
+ $('tr-sub').textContent=G.club?'今季、重点的に伸ばす能力を2つ選びます。':'これからの数年間、重点的に伸ばす能力を2つ選びます。';
+ var box=$('tr-chips');box.innerHTML='';
+ AB.forEach(function(k){
+  var b=document.createElement('button');b.className='chip'+(G.focus.indexOf(k)>=0?' on':'');b.textContent=ABJ[k];
+  b.onclick=function(){
+   var i=G.focus.indexOf(k);
+   if(i>=0){G.focus.splice(i,1);}else{G.focus.push(k);if(G.focus.length>2)G.focus.shift();}
+   box.querySelectorAll('.chip').forEach(function(c,j){c.classList.toggle('on',G.focus.indexOf(AB[j])>=0);});
+   $('tr-card').innerHTML=cardHTML(null);
+   $('btn-train').disabled=G.focus.length!==2;
+  };
+  box.appendChild(b);
+ });
+ $('btn-train').disabled=G.focus.length!==2;
+ statusTop();
+ show('s-train');
+}
+$('btn-train').onclick=function(){
+ var t=trainNext;
+ if(t==='elemA')youthTicker('elem',4,afterElemA);
+ else if(t==='elemB')youthTicker('elem',2,afterElem);
+ else if(t==='jhs')youthTicker('jhs',3,afterJhs);
+ else if(t==='hs')youthTicker('hs',3,afterHs);
+ else if(t==='univ')youthTicker('univ',4,afterUniv);
+ else if(t==='pro')startSeason();
+};
+
+/* 少年期の年送り */
+var YT=null,YTid=0;
+function youthTicker(stage,years,done){
+ var my=++YTid;
+ var prev=snap();
+ var kind=stage==='elem'?G.path.elem:stage==='jhs'?G.path.jhs:stage==='hs'?G.path.hs:'univ';
+ var ttl={elem:'小学生編',jhs:'中学生編',hs:'高校生編',univ:'大学編'}[stage];
+ $('tk-kick').textContent=G.team||'';
+ $('tk-title').textContent=ttl;
+ $('tk-sub').textContent='';
+ var log=$('tk-log');log.innerHTML='';
+ G.youth.filter(function(y){return y.age===G.age&&y.g;}).forEach(function(y){log.innerHTML+='<div class="ev">'+esc(y.t)+'</div>';});
+ var n=0;
+ function bar(){
+  $('tk-bar').innerHTML='<div><b>'+G.age+'</b><s>年齢</s></div><div><b>'+ovr()+'</b><s>OVR</s></div><div><b>'+(G.pos||'—')+'</b><s>ポジション</s></div><div><b>'+Math.round(G.fame)+'</b><s>注目度</s></div>';
+  $('tk-chart').innerHTML=radarSVG(G.ab,prev.ab)+'<div class="leg"><span><i style="background:#8FD3FF"></i>'+prev.age+'歳</span><span><i style="background:#FFC21A"></i>今</span></div>';
+  statusTop();
+ }
+ bar();
+ $('btn-skip').style.display='';$('btn-tknext').style.display='none';
+ function step(){
+  if(my!==YTid)return;
+  if(n>=years){stop();return;}
+  var lines=youthYear(stage,kind);
+  lines.forEach(function(l){log.insertAdjacentHTML('beforeend',l);});
+  log.scrollTop=log.scrollHeight;
+  n++;bar();
+  if(n>=years)stop();
+ }
+ function stop(){
+  if(my!==YTid)return;
+  if(YT){clearInterval(YT);YT=null;}
+  $('btn-skip').style.display='none';
+  var b=$('btn-tknext');b.style.display='';b.textContent='次へ';
+  b.onclick=function(){
+   var t=tryAwaken(stage==='elem'?.05:.09);
+   if(t)fx(awakenSeq(t),function(){done(prev);});else done(prev);
+  };
+ }
+ $('btn-skip').onclick=function(){if(YT){clearInterval(YT);YT=null;}while(n<years)step();};
+ show('s-tick');
+ YT=setInterval(step,520);
+ setTimeout(step,60);
+}
+function youthYear(stage,kind){
+ var e=YENV[kind]||YENV.machi,r=rel(),out=[];
+ var idx=clamp(Math.round(e.lv*1.6+r/3.2+gauss()*1.3+1.8),0,8);
+ var tn=stage==='elem'?TOURN.elem:TOURN[kind];
+ var pos=G.pos;
+ var share=pos?(GSH[pos]+ASH[pos]*.2):.2;
+ var mt=stage==='univ'?24:stage==='elem'?28:26;
+ var playRate=clamp(.75+(r-e.lv*2)/14,.15,1);
+ if(stage==='univ'&&G.age===18)playRate*=.6;
+ if(stage==='hs'&&G.age===15&&kind!=='localhs')playRate*=.55;
+ var gl=Math.round(mt*playRate*2.4*share*clamp(1+r/14,.4,2)*(.75+Math.random()*.5));
+ var resTxt=RES[idx];
+ if(stage==='hs'&&kind!=='youth'){if(idx===8)resTxt='選手権優勝！';else if(idx===7)resTxt='選手権準優勝';else if(idx===6)resTxt='選手権ベスト8';else if(idx===5)resTxt='選手権出場';}
+ var role=playRate>.8?'主力':playRate>.5?'レギュラー':playRate>.3?'控え':'ベンチ外が多い';
+ var detail=tn+' '+resTxt+'　'+role+(gl>0?'　'+gl+'得点':'');
+ out.push('<div class="yr"><span class="a">'+G.age+'歳</span>'+esc(G.team)+'<small>'+esc(detail)+'</small></div>');
+ if(idx>=5)G.fame=clamp(G.fame+(idx-4)*2.2,0,100);
+ G.fame=clamp(G.fame+Math.max(0,r)*.35*(stage==='elem'?.4:1),0,100);
+ if(idx===8)out.push('<div class="ev">🏆 '+esc(tn)+'で日本一に！</div>');
+ if(stage==='jhs'&&r>6&&Math.random()<.45&&!G.u15){G.u15=1;G.fame=clamp(G.fame+8,0,100);out.push('<div class="ev blue">U-15日本代表に選ばれた</div>');}
+ if(stage==='hs'&&G.age>=16&&r>7&&Math.random()<.4&&!G.u17){G.u17=1;G.fame=clamp(G.fame+10,0,100);out.push('<div class="ev blue">U-17ワールドカップの日本代表に選出！</div>');}
+ if(stage==='univ'&&idx>=7)out.push('<div class="ev">🏆 インカレ'+(idx===8?'優勝':'準優勝')+'</div>');
+ G.youth.forEach(function(y){if(y.age===G.age&&y.bad&&!y.shown){y.shown=1;out.push('<div class="ev bad">'+esc(y.t)+'</div>');}});
+ G.youthRec=G.youthRec||[];
+ G.youthRec.push({age:G.age,team:G.team,res:tn+' '+resTxt,g:gl});
+ growYear(e.env,clamp(.88+playRate*.22,.85,1.1));
+ G.age++;G.year++;
+ return out;
+}
+
+function afterElemA(){
+ // ポジション決定
+ var ps=Object.keys(W).map(function(p){return {p:p,v:ovrAt(p)};}).sort(function(a,b){return b.v-a.v;});
+ var top=ps.slice(0,4);
+ var fate=G.egg&&G.egg.pos;
+ if(fate){top=top.filter(function(x){return x.p!==fate;}).slice(0,3);top.unshift({p:fate,v:ovrAt(fate),fate:true});}
+ choose({kick:'AGE 10',title:'ポジションを決める',full:true,
+  sub:'コーチに「どこをやりたい？」と聞かれた。数字は今の能力で計算した適性です。',
+  opts:top.map(function(x,i){return {t:x.p+'　'+POSNAME[x.p],d:'適性 '+Math.round(x.v)+(x.fate?'':i===0&&!fate?'（一番向いている）':''),tags:x.fate?[['運命のポジション','g']]:null,main:i===0,fn:function(){
+   G.pos=x.p;
+   var w=W[x.p];G.focus=Object.keys(w).sort(function(a,b){return w[b]-w[a];}).slice(0,2);
+   G.youth.push({age:G.age,t:POSNAME[x.p]+'として本格的にプレー開始',g:1});
+   training('elemB');
+  }};})});
+ save('pos');
+}
+function afterElem(){
+ save('jhs');
+ choose({kick:'AGE 12',title:'中学での進路',full:true,sub:'小学校を卒業。中学ではどこでプレーしますか？',
+  opts:[
+   {t:'中学校の部活',d:'仲間と全国中学校大会を目指す。出場機会は多い。',tags:[['確実']],fn:function(){enterJhs('bukatsu');}},
+   {t:'街クラブのジュニアユース',d:'技術指導に定評。クラブユースの大会に出る。',tags:[['確実']],fn:function(){enterJhs('machiJ');}},
+   {t:esc(G.home)+' U-15',d:G.path.elem==='jsch'?'スクールからの<b>内部昇格</b>を目指す。':'Jクラブのジュニアユース。<b>セレクションあり</b>（外部からは狭き門）。',tags:[[G.path.elem==='jsch'?'昇格審査':'セレクション','r']],main:true,fn:function(){
+     var p=clamp((G.path.elem==='jsch'?.55:.22)+rel()*.065,.06,.92);
+     judge(G.path.elem==='jsch'?'U-15 昇格審査':'U-15 SELECTION',Math.random()<p,G.path.elem==='jsch'?'昇格':'合格',G.path.elem==='jsch'?'昇格ならず':'不合格',function(){enterJhs('jy',true);},function(){choose({kick:'AGE 12',title:G.path.elem==='jsch'?'昇格ならず…':'セレクション不合格…',sub:'悔しさを胸に、別の道へ。',
+      opts:[{t:'中学校の部活',fn:function(){applyFx({pot:{PHY:1,DEF:1}});enterJhs('bukatsu');}},{t:'街クラブのジュニアユース',fn:function(){applyFx({pot:{ATK:1,DRI:1}});enterJhs('machiJ');}}]});});
+   }}]});
+}
+function enterJhs(kind,passed){
+ G.path.jhs=kind;G.team=teamNameFor(kind);
+ if(passed)G.youth.push({age:G.age,t:(G.path.elem==='jsch'?'U-15に昇格！ ':'セレクション合格！ ')+G.team+'へ',g:1});
+ youthEvent('jhs',function(){training('jhs');});
+}
+function afterJhs(){
+ save('hs');
+ var r=rel();
+ var opts=[
+  {t:'地元の県立高校',d:'のびのびプレー。1年生から試合に出やすい。',tags:[['確実']],fn:function(){enterHs('localhs');}},
+  {t:'強豪校（全国常連）',d:'高校選手権で日本一を狙う。部員100人超え、1年生は出番が少ない。',tags:[[r>2||G.fame>25?'スポーツ推薦':'一般入部','s']],fn:function(){enterHs('stronghs');}}];
+ if(G.path.jhs==='jy'){
+  opts.push({t:esc(G.home)+' U-18',d:'ユースへの昇格を目指す。トップチーム昇格への一番の近道。',tags:[['昇格審査','r']],main:true,fn:function(){
+   var p=clamp(.5+rel()*.07,.12,.93);
+   judge('U-18 昇格審査',Math.random()<p,'昇格','昇格ならず',function(){enterHs('youth',true);},function(){choose({kick:'AGE 15',title:'ユース昇格ならず…',sub:'ここからが本当の勝負。高校で見返そう。',
+    opts:[{t:'地元の県立高校',fn:function(){applyFx({pot:{JDG:1,PHY:1}});enterHs('localhs');}},{t:'強豪校',fn:function(){applyFx({pot:{PHY:1,STA:1}});enterHs('stronghs');}}]});});
+  }});
+ }else{
+  opts.push({t:esc(G.home)+' U-18',d:'外部からユースのセレクションを受ける。合格はかなり厳しい。',tags:[['セレクション','r']],fn:function(){
+   var p=clamp(.12+rel()*.05,.03,.6);
+   judge('U-18 SELECTION',Math.random()<p,'合格','不合格',function(){enterHs('youth',true);},function(){choose({kick:'AGE 15',title:'セレクション不合格…',sub:'高校サッカーで這い上がろう。',
+    opts:[{t:'地元の県立高校',fn:function(){enterHs('localhs');}},{t:'強豪校',fn:function(){enterHs('stronghs');}}]});});
+  }});
+ }
+ choose({kick:'AGE 15',title:'高校での進路',full:true,sub:'中学を卒業。高校年代はどこで戦いますか？',opts:opts});
+}
+function enterHs(kind,passed){
+ G.path.hs=kind;G.team=teamNameFor(kind);
+ if(passed)G.youth.push({age:G.age,t:G.team+'への'+(G.path.jhs==='jy'?'昇格':'加入')+'が決定！',g:1});
+ youthEvent('hs',function(){training('hs');});
+}
+
+/* ============ お金（市場価格・年俸・移籍金） ============ */
+function yen(v){
+ if(v==null||isNaN(v))return '—';
+ if(v>=1)return (v>=100?Math.round(v):v>=10?Math.round(v*10)/10:Math.round(v*100)/100)+'億円';
+ var m=Math.max(10,Math.round(v*1000)*10);return m.toLocaleString()+'万円';
+}
+function yenS(v){return yen(v).replace('円','');}
+function mvOf(){
+ var o=ovr(),a=G.age;
+ var af=a<=21?1.4:a<=24?1.25:a<=27?1:a<=29?.8:a<=31?.55:a<=33?.35:.2;
+ var v=.03*Math.exp((o-60)/5.2)*af*(1+G.fame/200)*(G.club&&G.club.kind==='EU'?1.15:1);
+ return Math.round(v*1000)/1000;
+}
+var RICH={'ビッセル神戸':2.4,'町田ゼルビヤ':1.8,'浦和ウッズ':1.6,'横浜F･マレノス':1.5,'名古屋グランペス':1.4,'川崎フロンタレ':1.3,'鹿島アンドラーズ':1.3,'ガンバレ大阪':1.2,'RB大宮アルディジャー':1.6,'今治FC':1.2,
+ 'マンチェスター･シテイ':1.7,'パリ･ヨンジェルマン':1.7,'チョルシー':1.4,'リアル･マドリード':1.5,'マンチェスター･ユナイデッド':1.3,'アル･ヒラヒラル':1.4,'アル･ナスビ':1.3};
+function wealth(c){if(!c)return 1;return Math.round((.75+(hash(c.name)%51)/100)*(RICH[c.name]||1)*100)/100;}
+function clubPay(c){return payScale(c)*wealth(c);}
+function budget(c){return Math.round(clubPay(c)*4*100)/100;}
+function payScale(c){
+ if(!c)return .3;
+ if(c.kind==='J'){var f=findJ(c.name);var d=f?f.div:3;return d===1?1:d===2?.5:.25;}
+ if(c.kind==='EU')return {S:8,A:4,B:2.2,C:1.4}[c.tier]||1.4;
+ if(c.kind==='AS')return c.country==='サウジアラビア'?10:c.country==='UAE'?3:.8;
+ return .08;
+}
+function salaryFor(c,o,age){
+ o=o==null?ovr():o;age=age==null?G.age:age;
+ var v=clubPay(c)*.12*Math.exp((o-70)/8)*(1+G.fame/300);
+ if(age>=33)v*=.75;
+ var floor={J:.03,EU:.25,AS:.2,JFL:.02}[c.kind]||.02;
+ if(c.kind==='J'){var f=findJ(c.name);floor=f&&f.div===1?.07:f&&f.div===2?.05:.03;}
+ return Math.round(Math.max(floor,v)*1000)/1000;
+}
+function yearsFor(age){return age<=23?3+rnd(2):age<=29?2+rnd(3):age<=32?1+rnd(2):1;}
+function contract(){if(!G.contract)G.contract={years:0,sal:salaryFor(G.club||{kind:'J',name:G.home})};return G.contract;}
+function feeFor(c){
+ var ct=contract();if(ct.years<=0)return 0;
+ var f=mvOf()*(.75+Math.random()*.5)*(c.kind==='EU'&&c.tier==='S'?1.2:1)*(ct.years>=2?1:.8);
+ return Math.round(f*1000)/1000;
+}
+function dealTxt(x){return '年俸 '+yenS(x.sal)+'／'+x.yrs+'年契約'+(x.fee>0?'／移籍金 '+yenS(x.fee):'／移籍金なし');}
+
+/* ============ 背番号 ============ */
+var ACE={GK:1,CB:4,SB:2,DM:6,CM:8,OM:10,WG:7,CF:9};
+function pickNum(role){
+ if(role==='ace'){var p=G.pos;return (p==='WG'||p==='CF')&&Math.random()<.3?10:ACE[p]||10;}
+ if(role==='reg')return 13+rnd(13);
+ if(role==='sub')return 26+rnd(15);
+ return 26+rnd(20);
+}
+function setNum(n,club){G.num=n;G.numHist=G.numHist||[];G.numHist.push({year:G.year,club:club||(G.club&&G.club.name),num:n});}
+var SHIRTN=0;
+function shirtSVG(n,club,gold){
+ var c=clubCol(club),p=c[0],q=c[1],pt=c[2],id='sh'+(SHIRTN++);
+ var body='M30 12 L16 18 L4 36 L18 44 L24 38 L24 92 L76 92 L76 38 L82 44 L96 36 L84 18 L70 12 Q50 24 30 12Z';
+ var pat='';
+ if(pt==='v')for(var x=27;x<76;x+=12)pat+='<rect x="'+x+'" y="0" width="6" height="100" fill="'+q+'"/>';
+ else if(pt==='h')for(var y=24;y<96;y+=14)pat+='<rect x="0" y="'+y+'" width="100" height="7" fill="'+q+'"/>';
+ else if(pt==='half')pat='<rect x="50" y="0" width="50" height="100" fill="'+q+'"/>';
+ var dark=lum(p)>.62&&pt==='s';
+ var nc=gold?'#FFC21A':dark?(lum(q)<.5?q:'#0A1A30'):'#FFFFFF';
+ return '<svg viewBox="0 0 100 100"><defs><clipPath id="'+id+'"><path d="'+body+'"/></clipPath></defs>'
+  +'<path d="'+body+'" fill="'+p+'"/><g clip-path="url(#'+id+')">'+pat+'<rect x="0" y="0" width="100" height="100" fill="url(#none)" opacity="0"/></g>'
+  +'<path d="'+body+'" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>'
+  +'<path d="M38 13 Q50 22 62 13" fill="none" stroke="'+(pt==='s'?q:'#FFFFFF')+'" stroke-width="3" opacity=".9"/>'
+  +'<text x="50" y="72" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="34" fill="'+nc+'" stroke="'+(pt!=='s'||gold?'rgba(0,0,0,.55)':'none')+'" stroke-width="'+(pt!=='s'||gold?1.6:0)+'" paint-order="stroke">'+n+'</text></svg>';
+}
+/* ============ プロ入り ============ */
+function afterHs(){entryOffers(18);}
+function afterUniv(){entryOffers(22);}
+function entryOffers(age){
+ save('entry'+age);
+ var o=ovr(),r=rel(),cands=[];
+ allJ().forEach(function(c){
+  var core=coreOf(c.star);
+  var s=o-(core-(age===22?8:10))+G.fame*.06+gauss()*2.2;
+  if(G.path.hs==='youth'&&c.name===G.home&&age===18)s+=5;
+  if(s>0)cands.push({c:c,s:s});
+ });
+ cands.forEach(function(x){x.key=x.c.star+Math.random()*.6;});
+ cands.sort(function(a,b){return b.key-a.key;});
+ var top=[],used={};
+ if(age===18&&G.path.hs==='youth'){var hc=cands.filter(function(x){return x.c.name===G.home;})[0];if(hc){top.push(hc);used[hc.c.name]=1;}}
+ cands.forEach(function(x){if(top.length<3&&!used[x.c.name]){top.push(x);used[x.c.name]=1;}});
+ var opts=top.map(function(x){
+  var tags=[['J'+x.c.div,'g'],[roleOf(o,coreOf(x.c.star)),'']];
+  if(x.c.name===G.home)tags.push([G.path.hs==='youth'&&age===18?'トップ昇格':'地元','s']);
+  var cl={kind:'J',name:x.c.name},deal={sal:Math.round(salaryFor(cl,o,age)*.85*1000)/1000,yrs:3,fee:0};
+  return {t:esc(x.c.name),d:'J'+x.c.div+'・クラブ格 '+x.c.star.toFixed(1)+'　から正式オファー<br>'+dealTxt(deal),tags:tags,main:true,fn:function(){joinClub(cl,true,deal);}};
+ });
+ if(age===18){
+  var us=parseDef(UNIV).sort(function(a,b){return b.star-a.star;});
+  var u=r>2?us.slice(0,4):us.slice(3);
+  var uu=pick(u);
+  opts.push({t:esc(uu.name)+'へ進学',d:'4年間じっくり鍛えて、大卒でプロを目指す。',tags:[['大学']],fn:function(){
+   G.path.univ=uu.name;G.team=uu.name+'サッカー部';
+   youthEvent('univ',function(){training('univ');});
+  }});
+ }
+ if(!top.length){
+  var jf=pick(JFL);
+  opts.push({t:esc(jf),d:'JFLのクラブ。働きながらプレーし、Jリーグを目指す。',tags:[['JFL']],fn:function(){joinClub({kind:'JFL',name:jf,star:.6,country:'JFL'},true,{sal:.02,yrs:1,fee:0});}});
+ }
+ var sub=top.length?'プロからのオファーが届きました！':(age===18?'残念ながらプロからのオファーは届かなかった。':'Jリーグからのオファーは届かなかった…。それでもサッカーは続けられる。');
+ var go=function(){choose({kick:'AGE '+age,title:age===18?'高校卒業後の進路':'大学卒業後の進路',full:true,sub:sub,opts:opts});};
+ var seq=[{html:K('AGE '+age),wait:600},{html:SM(age===18?'高校最後の冬。<br>スカウトからの連絡を待つ日々…':'大学4年の秋。<br>Jクラブからの連絡を待っている…'),wait:1100},{html:DOTS,wait:1800},{replace:true,html:K('AGE '+age),wait:0}];
+ if(top.length){
+  seq.push({html:'<div class="stamp ok">オファー '+top.length+'件！</div>',flash:true,confetti:true,wait:700});
+  top.forEach(function(x){seq.push({html:'<span class="pill'+(x.c.div===1?' g':'')+'">'+esc(x.c.name)+'（J'+x.c.div+'）</span>',wait:450});});
+ }else{
+  seq.push({html:'<div class="stamp ng">オファーなし</div>',wait:700});
+  seq.push({html:SM(age===18?'プロの扉は、まだ開かなかった。':'それでも、サッカーをやめる理由にはならない。'),wait:600});
+ }
+ fx(seq,go);
+}
+function roleOf(o,core){var d=o-core;return d>=4?'エース級':d>=0?'レギュラー候補':d>=-4?'ローテーション':'控えから';}
+function joinClub(c,first,deal){
+ var from=G.club?G.club.name:null;
+ if(G.club&&G.club.name!==c.name){G.former[G.club.name]=1;}
+ G.club=c;G.team=null;
+ deal=deal||{sal:salaryFor(c),yrs:yearsFor(G.age),fee:0};
+ G.contract={years:deal.yrs,sal:deal.sal};
+ var dd=ovr()-coreOf(c.kind==='J'?((findJ(c.name)||{c:{star:2}}).c.star):c.star);
+ setNum(pickNum(first?(dd>=2?'reg':'rookie'):dd>=4?'ace':dd>=0?'reg':'sub'),c.name);
+ if(deal.fee>0){G.fees=G.fees||[];G.fees.push({year:G.year,club:c.name,from:from,fee:deal.fee});G.maxFee=Math.max(G.maxFee||0,deal.fee);}
+ if(c.kind==='EU'&&G.clQual[c.name]==null)G.clQual[c.name]=Math.random()<({S:.85,A:.35,B:.5,C:.12}[c.tier]||0);
+ if(first){G.proStart=G.year;G.youth.push({age:G.age,t:clubLabel()+'でプロ入り',g:1});}
+ if(!first&&from){
+  var seq=[{html:K('TRANSFER'),wait:500},{html:'<div class="big2">'+esc(c.name)+'へ移籍</div>',flash:true,wait:700},
+   deal.fee>0?{html:'<div class="stamp ok">移籍金 '+yenS(deal.fee)+'</div>',flash:deal.fee>=10?'gold':false,confetti:deal.fee>=10,wait:700}:{html:'<div class="stamp ok">フリー移籍</div>',wait:700},
+   {html:SM('年俸 '+yen(deal.sal)+'・'+deal.yrs+'年契約'),wait:400}];
+  if(deal.fee>0&&deal.fee>=(G.maxFee||0)&&G.fees.length>1)seq.push({html:SM('★ キャリア最高額の移籍金'),cls:'gold',wait:300});
+  fx(seq,function(){training('pro');});
+  return;
+ }
+ training('pro');
+}
+
+/* ============ シーズン ============ */
+function makeSchedule(n){
+ var idx=[];for(var i=0;i<n;i++)idx.push(i);
+ var rounds=[];
+ for(var r=0;r<n-1;r++){
+  var pairs=[];
+  for(var j=0;j<n/2;j++){var a=idx[j],b=idx[n-1-j];pairs.push(r%2===0?[a,b]:[b,a]);}
+  rounds.push(pairs);
+  idx.splice(1,0,idx.pop());
+ }
+ var second=rounds.map(function(p){return p.map(function(x){return [x[1],x[0]];});});
+ return shuffle(rounds).concat(shuffle(second));
+}
+function simScore(sh,sa,neutral){
+ var ha=neutral?0:.1;
+ var lh=1.3*Math.exp(.33*(sh-sa)+ha),la=1.3*Math.exp(.33*(sa-sh)-ha);
+ return [pois(lh),pois(la)];
+}
+
+function startSeason(){
+ save('train:pro');
+ var k=G.club.kind,o=ovr();
+ S={round:0,log:[],apps:0,starts:0,subs:0,goals:0,assists:0,lgGoals:0,lgAssists:0,rsum:0,rn:0,trust:0,inj:0,
+  paused:false,fast:false,timer:null,cupMatches:[],titles:[],cups:{},evDone:false,injCount:0,prev:snap(),
+  evRound:Math.random()<.75?8+rnd(20):-1,clean:0,motm:0};
+ if(k==='J'){
+  var d=clubDiv();S.div=d;
+  S.teams=G.lg[d].map(function(c){return {name:c.name,star:c.star,p:0,w:0,d:0,l:0,gf:0,ga:0};});
+  S.me=S.teams.filter(function(t){return t.name===G.club.name;})[0];
+  S.sched=makeSchedule(S.teams.length);
+  S.rounds=S.sched.length;
+ }else{
+  var lp=lgParam(G.club.country);
+  S.lp=lp;
+  var names=shadowNames(G.club.country,lp.n-1);
+  S.teams=[{name:G.club.name,star:G.club.star,p:0,w:0,d:0,l:0,gf:0,ga:0}];
+  var ex=(LGEXTRA[G.club.country]||'').split(',');
+  for(var i=0;i<lp.n-1;i++){
+   var nm=names[i],eu=EUROLIST.filter(function(c){return c.name===nm;})[0],st;
+   if(eu)st=eu.star+gauss()*.12;
+   else if(ASIAC[G.club.country]&&ASIAC[G.club.country].c.split(',').indexOf(nm)>=0)st=ASIAC[G.club.country].star+gauss()*.15;
+   else{var ix=ex.indexOf(nm);st=lp.m+gauss()*lp.sd*.7+(ix>=0&&ix<3?.45:0)-(ix>=0?ix*.03:0);}
+   S.teams.push({name:nm,star:clamp(st,lp.m-1.4,5),p:0,w:0,d:0,l:0,gf:0,ga:0});
+  }
+  S.me=S.teams[0];S.shadow=S.teams.slice(1);
+  S.sched=makeSchedule(S.teams.length);
+  S.rounds=S.sched.length;
+ }
+ buildCups();
+ // 開幕時の監督の評価
+ var core=clubCore();
+ S.trust=clamp((G.lastRating-6.5)*1.2,-2,2)+(G.fame>50?.8:0)+(G.trustBonus||0);G.trustBonus=0;
+ $('tk-kick').textContent=clubLabel();
+ $('tk-title').textContent=G.year+'年シーズン　'+G.age+'歳';
+ $('tk-sub').textContent='監督の評価：'+roleOf(o,core);
+ $('tk-log').innerHTML='';$('tk-chart').innerHTML='';
+ $('btn-skip').style.display='';$('btn-tknext').style.display='none';
+ $('btn-skip').onclick=skipSeason;
+ updBar();statusTop();
+ show('s-tick');
+ runSeason();
+}
+var LGEXTRA={
+ 'イングランド':'ニューカッソル,アストン･ビラー,ウエストハメ,クリスタル･パラス,ブレントホード,フラーム,エバトーン,ボーンマウス,ウルブス,ノッティング･フォレスタ,レスタ,リーズン,サンダランド',
+ 'ドイツ':'レバークーゼント,RBライプツィヒー,シュツットガルド,ヴォルフスブルグ,ボルシアMグラッドバッハ,ホッヘンハイム,ウニオン･ベルリーン,ブレーメル,マインツ05,アウグスブルグ,ハイデンハイマー,ザンクトパウル,ボーフム,キール',
+ 'スペイン':'アトレチコ･マドリー,セビージャン,ビジャレアール,レアル･ベティス,アスレチック･ビルバオン,バレンシアン,ジローナFC,セルタ･ビーゴ,オサスナン,ヘタフェー,マジョルカー,ラージョ･バジェカーノ,アラベース,エスパニョール,レガネース,バジャドリー,ラス･パルマース',
+ 'イタリア':'ナポレ,ASローマン,アタランテー,フィオレンティーノ,ボローニャン,トリーノ,ジェノバー,ウディネーゼン,レッチェー,カリアリー,エンポリー,パルマー,コモ1907,ベローナ,モンツァー,ベネツィアン',
+ 'フランス':'マルセイユー,リヨーン,リール,ニース,ランス,レンヌー,ストラスブール,ナント,トゥルーズ,モンペリエー,ブレスト,オセール,アンジェー,ルアーブル,サンテチエンヌ,メッツ',
+ 'オランダ':'アヤックスン,PSVアイントホーヘン,トウェンテー,ユトレヒト,ヘーレンフェーン,スパルタ･ロッテルダム,フローニンゲン,ゴーアヘッド･イーグルズ,フォレンダム,ズヴォレー,ヴィレムII,アルメレ･シティ,ヘラクレス,フォルトゥナ･シッタルト,NACブレダ',
+ 'ポルトガル':'ベンフィーカ,FCポルトー,ブラガー,ギマランイス,ファマリカン,カーザ･ピア,エストリル,リオ･アヴェ,アロウカ,ボアヴィスタ,ジル･ヴィセンテ,モレイレンセ,ファレンセ,ナシオナール,AVSフチボル,エストレラ',
+ 'ベルギー':'クラブ･ブルージュ,アンデルレヒト,アントワープン,ヘント,スタンダール･リエージュ,メヘレン,シャルルロワ,ルーヴェン,ウェステルロー,コルトレイク,デンデル,ベールスホット,シント･ペテルス,キュラス･ベフェレン',
+ 'スコットランド':'レンジャーズン,ハーツン,アバディーン,ヒバーニアン,ダンディーU,キルマーノック,マザーウェル,セント･ミレン,ロス･カウンティ,ダンディー,セント･ジョンストン,ハミルトン,パーティック,リビングストン,エア･ユナイデッド,フォルカーク,レイス･ローヴァーズ',
+ 'オーストリア':'ラピード･ウィーン,シュトゥルム･グラーツ,オーストリア･ウィーン,LASKリンツ,ヴォルフスベルガー,ハルトベルク,アルタッハ,ブラウヴァイス･リンツ,クラーゲンフルト,WSGチロル,GAKグラーツ,リート,ザンクト･ペルテン,アドミラ,ウィーナー･ノイシュタット,ローステナウ,ホルン',
+ 'デンマーク':'FCコペンハーゲル,ブレンビー,ノアシェラン,AGFオーフス,シルケボー,ランダース,ヴィボー,オーデンセ,ルングビュー,ソナーユスク,ヴァイレ,オールボー,ホーセンス,ヘルシンゲル,エスビャウ,フレデリシア,ヒレレズ',
+ 'スイス':'ヤングボーイズン,バーゼル,セルヴェット,ルガーノ,ザンクトガレン,ルツェルン,FCチューリヒ,ヴィンタートゥール,シオン,ローザンヌ,イヴェルドン,アーラウ,トゥーン,ヴァドゥーツ,シャフハウゼン,ベリンツォーナ,クリエンス',
+ 'サウジアラビア':'アル･ファテ,アル･タアーウン,アル･エティファク,ダマク,アル･ハリージ,アル･ファイハ,アル･ラーイド,アル･ワフダ,アル･リヤド,アル･オフードゥ,アル･アフドゥード,アル･カディシア,アル･オロバ',
+ 'UAE':'アル･ナスルUAE,シャバーブ･アル･アハリ,バニーヤス,アジュマーン,カルバ,ホルファカン,アル･ビターフ,ドバ,アル･ウルーバ,アル･ハムリーヤ',
+ 'タイ':'チェンライ･ユナイデッド,ポートFC,ラーチャブリーFC,スコータイFC,ナコーンラーチャシーマー,プラチュワップ,ラムプーン,ノンブアピッチャヤ,ウタイターニー,カスタムス,ナコーンパトム,チョンブリーFC'};
+function shadowNames(country,n){
+ var pool=[];
+ if(country==='JFL')pool=JFL.slice();
+ else if(ASIAC[country])pool=ASIAC[country].c.split(',');
+ else pool=EUROLIST.filter(function(c){return c.country===country;}).map(function(c){return c.name;});
+ if(LGEXTRA[country])pool=pool.concat(LGEXTRA[country].split(','));
+ pool=shuffle(pool.filter(function(x){return x!==G.club.name;}));
+ var out=[];
+ for(var i=0;i<n;i++)out.push(pool[i]||('リーグのクラブ'+String.fromCharCode(65+i)));
+ return out;
+}
+function buildCups(){
+ var R=S.rounds,k=G.club.kind,list=[];
+ function at(fr){return clamp(Math.round(R*fr),1,R);}
+ if(k==='J'){
+  ['2回戦','3回戦','ラウンド16','準々決勝','準決勝','決勝'].forEach(function(n,i){list.push({r:at([.15,.3,.5,.68,.85,.97][i]),c:'天皇杯',n:n,ko:1,idx:i,tot:6});});
+  ['1回戦','2回戦','プレーオフ','準々決勝','準決勝','決勝'].forEach(function(n,i){list.push({r:at([.08,.22,.4,.6,.78,.93][i]),c:'ルヴァン杯',n:n,ko:1,idx:i,tot:6});});
+  if(G.aclClubs.indexOf(G.club.name)>=0){
+   for(var i=0;i<8;i++)list.push({r:at(.1+i*.08),c:'ACLE',n:'リーグステージ'+(i+1),gs:1});
+   ['ラウンド16','準々決勝','準決勝','決勝'].forEach(function(n,i){list.push({r:at([.8,.86,.91,.99][i]),c:'ACLE',n:n,ko:1,idx:i,tot:4,acl:1});});
+  }
+ }else if(k==='EU'){
+  var cn=CUPN[G.club.country]||'国内カップ';
+  ['3回戦','4回戦','準々決勝','準決勝','決勝'].forEach(function(n,i){list.push({r:at([.3,.5,.7,.85,.97][i]),c:cn,n:n,ko:1,idx:i,tot:5});});
+  if(G.clQual[G.club.name]){
+   for(var j=0;j<8;j++)list.push({r:at(.1+j*.07),c:'CL',n:'リーグフェーズ'+(j+1),gs:1});
+   ['プレーオフ','ラウンド16','準々決勝','準決勝','決勝'].forEach(function(n,i){list.push({r:at([.72,.8,.86,.92,1][i]),c:'CL',n:n,ko:1,idx:i,tot:5,cl:1});});
+  }
+ }else if(k==='AS'){
+  ['ラウンド16','準々決勝','準決勝','決勝'].forEach(function(n,i){list.push({r:at([.4,.6,.8,.95][i]),c:'国内カップ',n:n,ko:1,idx:i,tot:4});});
+ }
+ S.cupList=list;
+}
+function runSeason(){
+ if(S.timer)clearInterval(S.timer);
+ S.timer=setInterval(function(){
+  if(S.paused)return;
+  if(S.round>=S.rounds){clearInterval(S.timer);S.timer=null;finishSeason();return;}
+  playRound();
+  if(S.round>=S.rounds&&!S.paused){clearInterval(S.timer);S.timer=null;setTimeout(finishSeason,450);}
+ },110);
+}
+function skipSeason(){
+ if(S.timer){clearInterval(S.timer);S.timer=null;}
+ S.fast=true;
+ while(S.round<S.rounds&&!S.paused)playRound();
+ if(!S.paused&&S.round>=S.rounds)finishSeason();
+}
+function resumeAfterEvent(){
+ S.paused=false;
+ if(S.fast)skipSeason();else runSeason();
+}
+function updBar(){
+ var avg=S.rn?(S.rsum/S.rn).toFixed(2):'—';
+ var rk=myRank();
+ var vals=[S.apps,S.goals,S.assists,avg],lb=['出場','得点','アシスト','平均評価'];
+ var bs=$('tk-bar').querySelectorAll('b');
+ if(bs.length!==4||!S.barInit){S.barInit=1;$('tk-bar').innerHTML=vals.map(function(v,i){return '<div><b>'+v+'</b><s>'+lb[i]+'</s></div>';}).join('');}
+ else vals.forEach(function(v,i){if(bs[i].textContent!==String(v)){bs[i].textContent=v;if(!S.fast&&(i===1||i===2)){bs[i].classList.remove('pop');void bs[i].offsetWidth;bs[i].classList.add('pop');}}});
+ $('tk-sub').textContent=lgName()+' 第'+S.round+'節 / '+S.rounds+'　チーム '+rk+'位'+(S.inj>0?'　🚑 離脱中（残り'+S.inj+'試合）':'');
+}
+function myRank(){var t=sortTable(S.teams);return t.indexOf(S.me)+1;}
+function shadowPts(sh,games){
+ if(sh.noise==null)sh.noise=gauss();
+ var per=1.38+.62*(sh.star-S.lp.m);
+ return Math.max(0,games*clamp(per,.35,2.6)+sh.noise*Math.sqrt(games)*1.1);
+}
+function sortTable(t){return t.slice().sort(function(a,b){return b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf;});}
+function addRes(t,gf,ga){t.gf+=gf;t.ga+=ga;if(gf>ga){t.w++;t.p+=3;}else if(gf===ga){t.d++;t.p++;}else t.l++;}
+
+function playRound(){
+ var r=S.round;
+ // カップ戦（この節の前に）
+ S.cupList.filter(function(c){return c.r===r+1;}).forEach(cupMatch);
+ {
+  S.sched[r].forEach(function(pr){
+   var h=S.teams[pr[0]],a=S.teams[pr[1]];
+   if(h===S.me||a===S.me){
+    var home=h===S.me,opp=home?a:h;
+    var res=myMatch(opp.name,opp.star,home,'L',null);
+    addRes(S.me,res[0],res[1]);addRes(opp,res[1],res[0]);
+   }else{
+    var sc=simScore(h.star,a.star);addRes(h,sc[0],sc[1]);addRes(a,sc[1],sc[0]);
+   }
+  });
+ }
+ S.round++;
+ updBar();
+ if(!S.paused&&!S.evDone&&S.round===S.evRound&&S.inj===0){S.evDone=true;seasonEvent();}
+}
+
+function playStatus(){
+ if(S.inj>0){S.inj--;return 'inj';}
+ var o=ovr(),core=clubCore();
+ var yb=G.age<=21?1.5:0;
+ var x=(o-core+2+yb+S.trust)/2.4;
+ if(Math.random()<sig(x))return 'start';
+ if(Math.random()<sig((o-core+8+S.trust)/3)){return Math.random()<.55?'sub':'bench';}
+ return 'out';
+}
+function myMatch(oppName,oppStar,home,comp,cup){
+ var st=playStatus(),o=ovr(),core=clubCore();
+ var my=clubStar();
+ if(st==='start')my+=clamp((o-core)*.02,-.12,.3);
+ else if(st==='sub')my+=clamp((o-core)*.006,-.04,.1);
+ var sc=simScore(my,oppStar,!!(cup&&cup.neutral));
+ var gf=sc[0],ga=sc[1];
+ var g=0,a=0,rating=null;
+ if(st==='start'||st==='sub'){
+  var mult=st==='sub'?.32:1;
+  var f=clamp(1+(o-core)/16,.45,1.45);
+  var sl=S.slump>0;if(sl)S.slump--;
+  var gs=GSH[G.pos]*f*clamp(G.ab.ATK/72,.5,1.25)*mult*(sl?.45:1);
+  var as=ASH[G.pos]*f*clamp((G.ab.DRI+G.ab.JDG)/144,.5,1.25)*mult;
+  for(var i=0;i<gf;i++){var x=Math.random();if(x<gs)g++;else if(x<gs+as)a++;}
+  var res=gf>ga?.35:gf<ga?-.35:0;
+  rating=6.0+g*.9+a*.5+res+(o-core)*.05+gauss()*.42-(sl?.6:0);
+  if(DEFPOS[G.pos]){if(ga===0)rating+=.45;if(ga>=3)rating-=.4;}
+  if(G.pos==='GK'&&ga===0)rating+=.2;
+  if(st==='sub')rating=6.0+(rating-6.0)*.55;
+  rating=clamp(Math.round(rating*10)/10,4.5,10);
+  S.apps++;if(st==='start')S.starts++;else S.subs++;
+  S.goals+=g;S.assists+=a;S.rsum+=rating;S.rn++;
+  if(comp==='L'){S.lgGoals+=g;S.lgAssists+=a;}
+  if(st==='start'){S.trust=clamp(S.trust+(rating-6.45)*.5,-4,4);if(ga===0)S.clean++;}
+  if(rating>=8)S.motm++;
+  // ケガ
+  if(Math.random()<(st==='start'?.009:.004)*(G.age>=31?1.5:1)*(S.riskUp||1)*(G.egg?G.egg.inj:1)*(1+.08*(G.injN||0))){
+   S.pendingInj=true;
+  }
+ }else if(st==='out'){S.trust=clamp(S.trust+.05,-4,4);}
+ // ログ
+ var lbl=comp==='L'?'第'+(S.round+1)+'節':'';
+ var cls=gf>ga?'w':gf<ga?'l':'';
+ var det;
+ if(st==='inj')det='<div class="det out">負傷で欠場</div>';
+ else if(st==='out')det='<div class="det out">ベンチ外</div>';
+ else if(st==='bench')det='<div class="det out">ベンチ（出番なし）</div>';
+ else det='<div class="det">'+(st==='start'?'先発':'途中出場')+(g?'　<b>⚽'+(g>1?'×'+g:'')+'</b>':'')+(a?'　<b>🅰️'+(a>1?'×'+a:'')+'</b>':'')+'　評価 '+rating.toFixed(1)+(rating>=8?'　★MOM':'')+'</div>';
+ var row='<div class="row'+(cup?' cup':'')+(g?' goal':'')+'"><span class="rd">'+(cup?'':lbl)+'</span><span class="op"'+(cup?' data-c="'+esc(cup.c)+'"':'')+'>'+(cup?esc(cup.n)+'　':'')+(home?'vs ':'@ ')+esc(oppName)+'</span><span class="sc '+cls+'">'+gf+'-'+ga+(cup&&cup.pk?'<small style="font-size:10px"> PK</small>':'')+'</span></div>'+det;
+ var log=$('tk-log');log.insertAdjacentHTML('beforeend',row);log.scrollTop=log.scrollHeight;
+ if(S.pendingInj){S.pendingInj=false;injuryEvent();}
+ return [gf,ga];
+}
+function ev(text,cls){var log=$('tk-log');log.insertAdjacentHTML('beforeend','<div class="ev '+(cls||'')+'">'+text+'</div>');log.scrollTop=log.scrollHeight;}
+
+/* カップ戦 */
+function cupOpp(c){
+ var k=G.club.kind;
+ if(c.c==='ACLE')return {name:pick(ACLOPP),star:3.4+Math.random()*1.1};
+ if(c.c==='CL'){var t=Math.random()<.45+(c.idx||0)*.1?'S':'A';var pool=EUROLIST.filter(function(x){return (x.tier===t||(t==='A'&&x.tier==='B'))&&x.name!==G.club.name;});var p=pick(pool);return {name:p.name,star:p.star};}
+ if(k==='J'){
+  var all=allJ().filter(function(x){return x.name!==G.club.name;});
+  var cand=[pick(all),pick(all),pick(all)];
+  if(c.idx>=2)cand.sort(function(a,b){return b.star-a.star;});
+  return {name:cand[0].name,star:cand[0].star};
+ }
+ var sh=pick(S.shadow);return {name:sh.name,star:sh.star+(c.idx>=2?.3:0)};
+}
+function cupMatch(c){
+ var st=S.cups[c.c]||(S.cups[c.c]={alive:true,pts:0,gp:0,res:''});
+ if(!st.alive)return;
+ if(c.gs){
+  var o=cupOpp(c);
+  var r=myMatch(o.name,o.star,Math.random()<.5,'C',c);
+  st.gp++;st.pts+=r[0]>r[1]?3:r[0]===r[1]?1:0;
+  if(st.gp===8){
+   var need=c.c==='CL'?16:13;
+   if(st.pts>=need){st.direct=true;ev(c.c+' リーグ上位で突破！（勝点'+st.pts+'）','blue');}
+   else if(c.c==='CL'&&st.pts>=10){st.po=true;ev('CL プレーオフへ（勝点'+st.pts+'）','blue');}
+   else if(c.c==='ACLE'&&st.pts>=11&&Math.random()<.5){st.direct=true;ev('ACLE 滑り込みで突破（勝点'+st.pts+'）','blue');}
+   else{st.alive=false;st.res='リーグステージ敗退';ev(c.c+' リーグステージ敗退（勝点'+st.pts+'）','bad');}
+  }
+  return;
+ }
+ if(c.cl&&c.n==='プレーオフ'&&st.direct)return;
+ if(c.cl&&c.n==='プレーオフ'&&!st.po)return;
+ var op=cupOpp(c);
+ var neutral=c.n==='決勝';
+ c.neutral=neutral;
+ var rr=myMatch(op.name,op.star,neutral?true:Math.random()<.5,'C',c);
+ var win=rr[0]>rr[1];
+ if(rr[0]===rr[1]){win=Math.random()<.5+(clubStar()-op.star)*.08;c.pk=1;ev('PK戦の末に'+(win?'勝利':'敗退'),win?'blue':'bad');}
+ if(!win){st.alive=false;st.res=c.n==='決勝'?'準優勝':c.n+'敗退';}
+ else if(c.n==='決勝'){st.alive=false;st.res='優勝';var tt=c.c+'優勝';S.titles.push(tt);ev('🏆 '+esc(tt)+'！','');}
+}
+
+/* シーズン中イベント */
+function injuryEvent(){
+ S.paused=true;if(S.timer){clearInterval(S.timer);S.timer=null;}
+ S.injCount++;
+ G.injN=(G.injN||0)+1;
+ var m=Math.min(2.6,1+.3*(G.injN-1));
+ var heavy=Math.random()<Math.min(.6,.3+.04*(G.injN-1));
+ var L=function(a,b){return Math.max(1,Math.round((a+rnd(b))*m));};
+ var dA=heavy?L(5,3):L(1,2),dB=heavy?L(10,5):L(4,3);
+ modal({kick:'INJURY — ケガ歴'+G.injN+'回目',title:heavy?'大ケガ…全治の見込みは長い':'ケガをしてしまった',
+  sub:G.injN>=2?'古傷が増えるほど、治りは遅くなっていく。<br>医師から2つの方針を示された。':'医師から2つの方針を示された。',
+  opts:[
+   {t:'早期復帰を目指す',d:'離脱 約'+dA+'試合。'+(heavy?'ただし能力が少し落ちるかも':'再発のリスクあり'),fn:function(){
+     S.inj=dA;
+     if(Math.random()<.45)applyFx({ab:{SPD:-1.5,STA:-1}});
+     S.riskUp=1.6;ev('🚑 ケガで離脱（早期復帰を選択）','bad');resumeAfterEvent();}},
+   {t:'完治を優先する',d:'離脱 約'+dB+'試合。しっかり治す',fn:function(){
+     S.inj=dB;S.riskUp=1;S.trust-=.5;
+     ev('🚑 ケガで離脱（完治を優先）','bad');resumeAfterEvent();}}]});
+}
+function seasonEvent(){
+ var o=ovr(),core=clubCore(),pool=[];
+ var startRate=S.apps?S.starts/Math.max(1,S.round):0;
+ pool.push({kick:'MEDIA',title:'テレビ出演の依頼',sub:'人気番組から出演依頼が来た。',opts:[
+  {t:'出演する',d:'知名度が上がる（成長は少し鈍る）',fx:function(){applyFx({fame:7,ab:{STA:-.5}});}},
+  {t:'練習に集中する',d:'（集中練習で能力↑）',fx:function(){applyFx({ab:{[G.focus[0]]:1}});}}]});
+ pool.push({kick:'TRAINING',title:'居残り練習',sub:'チームメイトから、全体練習後の特訓に誘われた。',opts:[
+  {t:'毎日付き合う',d:'能力↑。ただし疲労でケガのリスク↑',fx:function(){applyFx({ab:{[G.focus[0]]:1.5,[G.focus[1]]:1}});S.riskUp=(S.riskUp||1)*1.5;}},
+  {t:'休養も大事',d:'体を整える（監督の信頼が少し上がる）',fx:function(){S.trust+=.6;}}]});
+ if(startRate<.4)pool.push({kick:'COACH',title:'出番が少ない…',sub:'なかなか試合に出られない日々が続いている。',opts:[
+  {t:'監督に直談判する',d:'うまくいけば出番が増える。失敗すると干されるかも',fx:function(){if(Math.random()<.5){S.trust+=2;ev('直談判が実り、出番が増えそうだ','blue');}else{S.trust-=1.5;ev('監督との関係がぎくしゃくしている','bad');}}},
+  {t:'黙って練習で示す',d:'（信頼↑・能力↑）',fx:function(){S.trust+=.8;applyFx({ab:{[G.focus[0]]:.8}});}}]});
+ if(G.age>=26&&startRate>.6)pool.push({kick:'CAPTAIN',title:'キャプテンの打診',sub:'監督から、キャプテンマークを巻いてほしいと言われた。',opts:[
+  {t:'引き受ける',d:'信頼↑↑・判断↑・知名度↑',fx:function(){S.trust+=1.5;applyFx({ab:{JDG:1},fame:3});G.captain=(G.captain||0)+1;}},
+  {t:'プレーに集中したい',d:'（攻撃↑）',fx:function(){applyFx({ab:{ATK:1}});}}]});
+ if(G.age<=24)pool.push({kick:'MENTOR',title:'ベテランからの誘い',sub:'チームの大ベテランが、自主トレに誘ってくれた。',opts:[
+  {t:'弟子入りする',d:'（判断・ポジショニング↑）',fx:function(){applyFx({ab:{JDG:1.2,POS:1},pot:{JDG:1,POS:1}});}},
+  {t:'自分のやり方を貫く',d:'（伸ばしている能力↑）',fx:function(){applyFx({ab:{[G.focus[0]]:1},pot:{[G.focus[0]]:1}});}}]});
+ // ポジション転向
+ var alt=(ADJ[G.pos]||[]).map(function(p){return {p:p,v:ovrAt(p)};}).sort(function(a,b){return b.v-a.v;})[0];
+ if(alt&&alt.v>=ovrAt(G.pos)-4)pool.push({kick:'NEW COACH',title:'監督交代',sub:'新監督に「'+POSNAME[alt.p]+'（'+alt.p+'）をやってみないか」と打診された。今の適性は '+Math.round(alt.v)+'。',opts:[
+  {t:alt.p+'に転向する',d:'新しいポジションでの起用が増える',fx:function(){G.pos=alt.p;S.trust+=1.2;ev('🔄 '+POSNAME[alt.p]+'に転向','blue');}},
+  {t:'今のポジションで勝負',d:'新監督の信頼は少し下がる',fx:function(){S.trust-=.8;}}]});
+ if(G.club.kind==='J'&&o>=72)pool.push({kick:'SCOUT',title:'欧州クラブのスカウトが視察に',sub:'スタンドに海外スカウトの姿がある、と噂になっている。',opts:[
+  {t:'アピールに燃える',d:'知名度↑↑（空回りすると信頼↓）',fx:function(){applyFx({fame:8});if(Math.random()<.35)S.trust-=1;}},
+  {t:'いつも通りプレー',d:'（信頼↑）',fx:function(){S.trust+=.7;}}]});
+ pool.push({kick:'SLUMP',title:'スランプ',sub:'ここ数試合、まったく調子が上がらない。ボールが足につかない。',opts:[
+  {t:'原点に戻って基礎練習',d:'数試合で復調。判断力が少し伸びる',fx:function(){S.slump=3;applyFx({ab:{JDG:.8}});}},
+  {t:'気分転換に休みをもらう',d:'すぐ戻ることもあれば、長引くことも',fx:function(){S.slump=Math.random()<.5?1:6;}}]});
+ pool.push({kick:'CLASH',title:'監督と衝突',sub:'起用法をめぐって、監督と口論になってしまった。',opts:[
+  {t:'謝って関係を修復',d:'信頼が戻る。ただし主張は通らない',fx:function(){S.trust+=.4;}},
+  {t:'自分の考えを貫く',d:'信頼↓。オフに移籍の話が来やすくなる',fx:function(){S.trust-=2;G.wantOut=1;}}]});
+ if(G.club.kind==='J'&&o>=70)pool.push({kick:'RUMOR',title:'移籍騒動',sub:'海外クラブが興味を示している、と新聞に載った。チームメイトの目が冷たい。',opts:[
+  {t:'「このクラブで優勝したい」と宣言',d:'信頼・注目度↑。海外からのオファーは減る',fx:function(){S.trust+=1;applyFx({fame:3});G.loyal=1;}},
+  {t:'ノーコメントを貫く',d:'次のオフ、海外オファーが来やすくなる',fx:function(){G.euroBuzz=1;}}]});
+ if(G.called)pool.push({kick:'NATIONAL',title:'代表落選',sub:'ずっと呼ばれていた日本代表のメンバーから外れた。',opts:[
+  {t:'クラブで結果を出して見返す',d:'能力の伸び↑',fx:function(){applyFx({ab:{[G.focus[0]]:1.5,[G.focus[1]]:.8}});}},
+  {t:'監督の方針に不満を漏らす',d:'注目度↑。ただし次の招集が遠のく',fx:function(){applyFx({fame:5});G.natPen=1;}}]});
+ var e=pick(pool);
+ S.paused=true;if(S.timer){clearInterval(S.timer);S.timer=null;}
+ modal({kick:e.kick,title:e.title,sub:e.sub,opts:e.opts.map(function(op){return {t:op.t,d:op.d,fn:function(){op.fx();resumeAfterEvent();}};})});
+}
+
+/* ============ シーズン終了 ============ */
+function divName(d){return 'J'+d;}
+function finishSeason(){
+ if(S.finished)return;S.finished=true;
+ var o0=ovr(),core=clubCore(),k=G.club.kind;
+ var rec={year:G.year,age:G.age,club:G.club.name,clabel:clubLabel(),kind:k,lg:lgName(),pos:G.pos,
+  apps:S.apps,starts:S.starts,goals:S.goals,assists:S.assists,lgGoals:S.lgGoals,
+  rating:S.rn?Math.round(S.rsum/S.rn*100)/100:0,titles:[],awards:[],caps:0,cgoals:0,intl:null};
+ var rank,n,note='';
+ if(k==='J'){
+  var d=S.div,tbl=sortTable(S.teams);
+  rank=tbl.indexOf(S.me)+1;n=tbl.length;
+  rec.table=tbl.map(function(t){return {n:t.name,p:t.p,w:t.w,d:t.d,l:t.l,gd:t.gf-t.ga};});
+  rec.div=d;
+  if(rank===1)S.titles.unshift('J'+d+'優勝');
+  // 昇降格と他ディビジョン
+  var res=jOffseason(d,tbl);
+  note=res.note;
+  if(d===1)G.aclClubs=tbl.slice(0,3).map(function(t){return t.name;});
+ }else{
+  var tb2=sortTable(S.teams);
+  rank=tb2.indexOf(S.me)+1;n=tb2.length;
+  rec.table=tb2.map(function(t){return {n:t.name,p:t.p,w:t.w,d:t.d,l:t.l,gd:t.gf-t.ga};});
+  rec.tt=k==='EU'&&BIG5[G.club.country]?'big':k==='JFL'?'jfl':'other';
+  if(rank===1)S.titles.unshift(lgName()+'優勝');
+  if(k==='EU'){
+   var big=BIG5[G.club.country];
+   G.clQual[G.club.name]=big?rank<=4:rank<=2;
+  }
+  if(k==='JFL'&&rank<=2){note='JFL上位でJ3昇格の資格を得たが…クラブの条件が整わなかった';}
+ }
+ rec.rank=rank;rec.n=n;rec.note=note;
+ rec.ranktxt=lgName()+' '+rank+'位';
+ for(var c in S.cups){if(S.cups[c].res)rec.ranktxt+='／'+c+' '+S.cups[c].res;}
+ rec.cups=JSON.parse(JSON.stringify(S.cups));
+ rec.titles=S.titles.slice();
+ // 個人賞
+ var avg=rec.rating,lgApps=S.apps;
+ var lvl=k==='J'?(4-clubDiv()):k==='EU'?(BIG5[G.club.country]?5:3):1;
+ var topG=Math.round((k==='EU'&&BIG5[G.club.country]?21:k==='J'&&S.div===1?18:17)+gauss()*3);
+ if(S.lgGoals>=topG&&S.lgGoals>=10)rec.awards.push(lgName()+'得点王');
+ var topA=Math.round(11+gauss()*2);
+ if(S.lgAssists>=topA&&S.lgAssists>=8)rec.awards.push(lgName()+'アシスト王');
+ var b11=avg>=6.95&&S.starts>=n*1.2&&(rank<=Math.ceil(n*.4)||avg>=7.25);
+ if(b11)rec.awards.push(lgName()+'ベストイレブン');
+ if(b11&&(rank===1&&avg>=7.1||avg>=7.55)&&Math.random()<.7)rec.awards.push(lgName()+(k==='J'?'年間MVP':'年間最優秀選手'));
+ if(G.age<=21&&S.starts>=n*.8&&avg>=6.7&&(k==='J'&&S.div===1||k==='EU'))rec.awards.push(k==='J'?'ベストヤングプレーヤー賞':'年間最優秀若手選手');
+ // 代表
+ var startRate=S.rn?S.starts/(S.rounds):0;
+ var natNeed=(G.natPen?3:0)+76-(k==='EU'?(BIG5[G.club.country]?3:1):0)+(k==='J'&&S.div>1?2:0)+(k==='AS'||k==='JFL'?3:0);
+ G.natPen=0;
+ if(G.age>=19&&o0>=natNeed&&startRate>=.35){
+  var caps=Math.round(clamp((o0-natNeed+2)/9,.25,1)*(6+rnd(5))*clamp(startRate+.25,.5,1));
+  caps=Math.max(1,caps);
+  var cg=0;for(var i=0;i<caps;i++)if(Math.random()<(GSH[G.pos]+ASH[G.pos]*.1)*clamp(1+(o0-82)/12,.4,1.7)*1.2)cg++;
+  rec.caps=caps;rec.cgoals=cg;
+  if(!G.called){G.called=true;rec.firstCap=true;}
+  G.caps+=caps;G.capGoals+=cg;
+  if(G.year%4===2&&o0>=natNeed+1){rec.intl=bigTournament('W杯',o0);}
+ }
+ if(!rec.intl&&G.year%4===0&&G.age<=23&&o0>=natNeed-7){rec.intl=bigTournament('五輪',o0);}
+ if(rec.intl){G.intl.push({year:G.year,t:rec.intl.t,res:rec.intl.res,g:rec.intl.g});}
+ if(k==='EU'&&G.club.tier==='S'&&avg>=7.55&&o0>=91&&(S.titles.length>=2||S.titles.indexOf('CL優勝')>=0)&&Math.random()<.5)rec.awards.push('バロンドール');
+ rec.awards.forEach(function(a){G.awards.push({year:G.year,t:a});});
+ rec.titles.forEach(function(t){G.titles.push({year:G.year,t:t,club:G.club.name});});
+ // 成長
+ var play=clamp(.85+.3*clamp(S.starts/Math.max(1,S.rounds*.9),0,1),.85,1.15);
+ var env=k==='EU'?{S:1.12,A:1.1,B:1.08,C:1.06}[G.club.tier]:k==='J'?[0,1.06,1.03,1.0][clubDiv()||S.div||3]:k==='AS'?.97:.95;
+ G.fame=clamp(G.fame*.9+(avg-6.3)*6*play+(rec.awards.length*5)+(rec.caps?4:0)+(rec.titles.length*3)+(k==='EU'?3:0),0,100);
+ G.lastRating=avg||6.0;
+ var ctc=contract();rec.sal=ctc.sal;G.earn=(G.earn||0)+ctc.sal;ctc.years=Math.max(0,ctc.years-1);
+ rec.ovr=o0;
+ var prev=S.prev;
+ // 背番号の昇格
+ if(G.num!=null&&!G.loan){
+  var sr=S.starts/Math.max(1,S.rounds),nn=null;
+  if(G.num>=26&&sr>=.55)nn=pickNum('reg');
+  else if(G.num!==ACE[G.pos]&&G.num!==10&&avg>=6.95&&sr>=.65&&o0>=core+1&&Math.random()<.6)nn=pickNum('ace');
+  if(nn!=null&&nn!==G.num){rec.newNum=nn;var yy=G.year;G.year++;setNum(nn,G.club.name);G.year=yy;}
+ }
+ rec.num=G.num;rec.startRate=S.starts/Math.max(1,S.rounds);
+ rec.awaken=tryAwaken(G.age<=33?.025+Math.max(0,(avg||6)-6.7)*.1+(G.age>=26&&G.age<=31?.015:0):0);
+ growYear(env,play);
+ G.age++;G.year++;
+ rec.ovrAfter=ovr();
+ rec.mv=mvOf();G.maxMV=Math.max(G.maxMV||0,rec.mv);
+ G.seasons.push(rec);
+ showResult(rec,prev);
+}
+function bigTournament(t,o){
+ var J=(o-82)*.012+(G.legend?.05:0);
+ var lv=0,games=3,res;
+ if(t==='W杯'){
+  var pr=[.66,.45,.4,.45,.42];
+  for(var i=0;i<pr.length;i++){if(Math.random()<pr[i]+J){lv++;games++;}else break;}
+  if(lv===0)games=3;
+  res=['グループリーグ敗退','ベスト16','ベスト8','ベスト4','準優勝','優勝'][lv];
+ }else{
+  var p2=[.6,.5,.5,.45];
+  for(var k=0;k<p2.length;k++){if(Math.random()<p2[k]+J){lv++;games++;}else break;}
+  if(lv===0)res='グループリーグ敗退';
+  else if(lv===1)res='ベスト8';
+  else if(lv===2){games++;res=Math.random()<.45+J?'銅メダル':'4位';}
+  else if(lv===3)res='銀メダル';
+  else res='金メダル';
+ }
+ var g=0;for(var j=0;j<games;j++)if(Math.random()<(GSH[G.pos]+ASH[G.pos]*.1)*clamp(1+(o-82)/12,.4,1.7)*1.1)g++;
+ return {t:t,res:res,g:g,games:games};
+}
+function jOffseason(myDiv,myTbl){
+ var tb={};
+ for(var d=1;d<=3;d++){
+  if(d===myDiv){tb[d]=myTbl;continue;}
+  var ts=G.lg[d].map(function(c){return {name:c.name,star:c.star,p:0,w:0,d:0,l:0,gf:0,ga:0};});
+  var sch=makeSchedule(ts.length);
+  sch.forEach(function(rd){rd.forEach(function(pr){var h=ts[pr[0]],a=ts[pr[1]],sc=simScore(h.star,a.star);addRes(h,sc[0],sc[1]);addRes(a,sc[1],sc[0]);});});
+  tb[d]=sortTable(ts);
+ }
+ function po(t){ // 3-6位
+  var s=[t[2],t[3],t[4],t[5]];
+  function m(a,b){var sc=simScore(a.star,b.star);return sc[0]>=sc[1]?a:b;}
+  return m(m(s[0],s[3]),m(s[1],s[2]));
+ }
+ var up2=[tb[2][0],tb[2][1],po(tb[2])],dn1=tb[1].slice(-3);
+ var up3=[tb[3][0],tb[3][1],po(tb[3])],dn2=tb[2].slice(-3).filter(function(x){return up2.indexOf(x)<0;});
+ var nm=function(a){return a.map(function(x){return x.name;});};
+ var u2=nm(up2),d1=nm(dn1),u3=nm(up3),d2=nm(dn2);
+ var note='';
+ var me=G.club.name;
+ if(u2.indexOf(me)>=0)note='J1昇格！';else if(d1.indexOf(me)>=0)note='J2降格…';
+ else if(u3.indexOf(me)>=0)note='J2昇格！';else if(d2.indexOf(me)>=0)note='J3降格…';
+ if(myDiv>1&&(myTbl.indexOf(S.me)>=2&&myTbl.indexOf(S.me)<=5)){note=note?('プレーオフを制して'+note):'昇格プレーオフで敗退';}
+ // 入れ替え
+ function mv(names,from,to,bump){
+  names.forEach(function(n){
+   var i=G.lg[from].findIndex(function(c){return c.name===n;});
+   if(i<0)return;var c=G.lg[from].splice(i,1)[0];c.star=clamp(c.star+bump,1.2,4.9);G.lg[to].push(c);
+  });
+ }
+ mv(d1,1,2,-.12);mv(u2,2,1,.22);mv(d2,2,3,-.1);mv(u3,3,2,.2);
+ // 勢力図の変化
+ for(var dd=1;dd<=3;dd++)G.lg[dd].forEach(function(c){c.star=clamp(c.star+gauss()*.13+(c.base-c.star)*.12,1.2,4.9);c.star=Math.round(c.star*100)/100;});
+ return {note:note,up:u2.concat(u3),down:d1.concat(d2)};
+}
+
+/* 結果画面 */
+function showResult(rec,prev){
+ save('result');
+ var big='<div class="kicker">'+rec.year+' SEASON — '+rec.age+'歳</div>';
+ big+='<div class="big">'+esc(rec.club)+'<br><span class="nw"><em>'+rec.apps+'</em>試合</span> <span class="nw"><em>'+rec.goals+'</em>得点</span> <span class="nw"><em>'+rec.assists+'</em>アシスト</span></div>';
+ var bd='';
+ rec.titles.forEach(function(t){bd+='<i>🏆 '+esc(t)+'</i>';});
+ rec.awards.forEach(function(a){bd+='<i>🏅 '+esc(a)+'</i>';});
+ if(rec.firstCap)bd+='<i class="s">🇯🇵 日本代表 初選出</i>';
+ if(rec.intl)bd+='<i class="s">'+rec.intl.t+' '+rec.intl.res+'</i>';
+ if(rec.awaken&&rec.awaken.n)bd+='<i>✨ 才能開花：'+esc(rec.awaken.n)+'</i>';
+ if(rec.newNum!=null)bd+='<i>👕 新背番号 '+rec.newNum+'</i>';
+ if(rec.note)bd+='<i class="n">'+esc(rec.note)+'</i>';
+ bd+='<i class="n">'+esc(rec.ranktxt)+'</i>';
+ if(rec.mv!=null){var pm=G.seasons.length>1?G.seasons[G.seasons.length-2].mv:null;bd+='<i class="n">💰 年俸 '+yenS(rec.sal)+'</i><i class="n">📈 市場価格 '+yenS(rec.mv)+(pm!=null?(rec.mv>=pm?' ↑':' ↓'):'')+'</i>';}
+ $('rs-verdict').innerHTML=big+'<div class="badges">'+bd+'</div>';
+ var st=[[rec.apps,'出場'],[rec.starts,'先発'],[rec.rating?rec.rating.toFixed(2):'—','平均評価'],[rec.goals,'得点'],[rec.assists,'アシスト'],[rec.caps||'—','代表出場']];
+ $('rs-stats').innerHTML=st.map(function(x){return '<div><b>'+x[0]+'</b><s>'+x[1]+'</s></div>';}).join('');
+ $('rs-card').innerHTML=cardHTML(prev);
+ animCard($('rs-card'),prev);
+ var f='';
+ if(rec.table){
+  var t='<table class="tbl"><tr><th>#</th><th class="l">クラブ</th><th>勝点</th><th>勝</th><th>分</th><th>敗</th><th>差</th></tr>';
+  var nT=rec.table.length;
+  rec.table.forEach(function(r,i){
+   var cl=r.n===rec.club?'me':'';
+   if(rec.tt){
+    if(rec.tt==='big'){if(i<4)cl+=' po';else if(i<6)cl+=' el';else if(i>=nT-3)cl+=' down';}
+    else if(rec.tt==='other'){if(i<2)cl+=' po';else if(i>=nT-2)cl+=' down';}
+   }else{
+    if(rec.div>1&&i<2)cl+=' up';else if(rec.div>1&&i>=2&&i<=5)cl+=' po';
+    if(rec.div<3&&i>=nT-3)cl+=' down';
+   }
+   t+='<tr class="'+cl+'"><td>'+(i+1)+'</td><td class="l">'+esc(r.n)+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+(r.gd>0?'+':'')+r.gd+'</td></tr>';
+  });
+  var leg=rec.tt==='big'?'水色＝CL出場権　緑＝EL　赤＝降格':rec.tt==='other'?'水色＝CL出場権　赤＝降格':rec.tt==='jfl'?'':'黄＝自動昇格　水色＝昇格プレーオフ　赤＝降格';
+  f+='<details class="fold"><summary>'+rec.lg+' 順位表</summary><div class="overflow">'+t+'</table></div>'+(leg?'<p class="hint">'+leg+'</p>':'')+'</details>';
+ }
+ var cups='';
+ for(var c in rec.cups){cups+='<li>'+esc(c)+'：<b>'+(rec.cups[c].res||'敗退')+'</b></li>';}
+ if(cups)f+='<details class="fold"><summary>カップ戦</summary><ul class="list">'+cups+'</ul></details>';
+ if(rec.caps||rec.intl){
+  var nl='';
+  if(rec.caps)nl+='<li>日本代表 <b>'+rec.caps+'</b>試合 <b>'+rec.cgoals+'</b>得点（通算 '+G.caps+'試合 '+G.capGoals+'得点）</li>';
+  if(rec.intl)nl+='<li>'+rec.year+' '+rec.intl.t+'：<b>'+rec.intl.res+'</b>　'+rec.intl.games+'試合 '+rec.intl.g+'得点</li>';
+  f+='<details class="fold" open><summary>日本代表</summary><ul class="list">'+nl+'</ul></details>';
+ }
+ f+='<details class="fold"><summary>これまでの歩み</summary>'+historyTable()+'</details>';
+ $('rs-folds').innerHTML=f;
+ $('btn-rsnext').onclick=function(){offseason();};
+ statusTop();
+ show('s-result');
+ if(prev){
+  var seq=[];
+  rec.titles.forEach(function(t){seq.push({replace:true,html:K('CHAMPION')+'<div class="big2">🏆 '+esc(t)+'</div>',flash:'gold',confetti:true,wait:1300});});
+  if(rec.note&&/昇格！/.test(rec.note))seq.push({replace:true,html:K('PROMOTION')+'<div class="big2">'+esc(rec.note)+'</div>',confetti:true,wait:1100});
+  if(rec.note&&(/降格/.test(rec.note)||/敗退/.test(rec.note)))seq.push({replace:true,html:K(/敗退/.test(rec.note)?'PLAY-OFF':'RELEGATION')+'<div class="big2" style="color:#F09A8D">'+esc(rec.note)+'</div>',wait:1100});
+  rec.awards.forEach(function(a){seq.push({replace:true,html:K('AWARD')+'<div class="big2">🏅 '+esc(a)+'</div>',flash:true,wait:1100});});
+  if(rec.firstCap)seq.push({replace:true,html:K('SAMURAI BLUE')+'<div class="big2">🇯🇵 日本代表に初選出！</div>',flash:true,confetti:true,wait:1200});
+  if(rec.intl)seq.push({replace:true,html:K(rec.year+' '+(rec.intl.t==='W杯'?'WORLD CUP':'OLYMPICS'))+'<div class="big2">'+rec.intl.t+' '+rec.intl.res+'</div>'+SM(rec.intl.games+'試合 '+rec.intl.g+'得点'),confetti:/優勝|メダル|ベスト4/.test(rec.intl.res),wait:1200});
+  if(rec.newNum!=null)seq.push({replace:true,html:K('NEW NUMBER')+'<div class="huge os" style="font-size:96px">'+rec.newNum+'</div>'+SM(rec.newNum===10?'エースナンバー「10」を託された！':(rec.newNum===ACE[G.pos]?'エースナンバーを継承！':'背番号が変わった')),flash:rec.newNum<=11?'gold':true,confetti:rec.newNum<=11,wait:1100});
+  if(rec.awaken&&rec.awaken.n)seq=seq.concat(awakenSeq(rec.awaken));
+  if(seq.length)fx(seq,null);
+ }
+}
+function historyTable(){
+ var t='<div class="overflow"><table class="tbl"><tr><th>年</th><th class="l">クラブ</th><th>試合</th><th>得点</th><th>A</th><th>評価</th><th>OVR</th></tr>';
+ G.seasons.forEach(function(s){
+  t+='<tr><td>'+s.age+'</td><td class="l">'+esc(s.club)+'<br><small style="color:var(--dim)">'+esc(s.lg)+' '+s.rank+'位'+(s.sal!=null?'・年俸'+yenS(s.sal):'')+'</small></td><td>'+s.apps+'</td><td>'+s.goals+'</td><td>'+s.assists+'</td><td>'+(s.rating?s.rating.toFixed(2):'—')+'</td><td>'+s.ovr+'</td></tr>';
+ });
+ return t+'</table></div>';
+}
+
+/* ============ オフシーズン ============ */
+function offseason(){
+ var fresh=!G.offers;
+ if(!G.offers)G.offers=G.loan?loanEnd():buildOffers();
+ if(G.offers.loanEnd){loanEndUI(G.offers);return;}
+ save('offers');
+ var O=G.offers,o=ovr(),core=clubCore();
+ if(fresh&&!O.forced){
+  var seq=[];
+  if(!O.stay)seq.push({replace:true,html:K('OFF SEASON')+'<div class="stamp ng">契約満了</div>'+SM(esc(G.club.name)+'から、契約延長の話はなかった。'),wait:1300});
+  var eu=O.list.filter(function(x){return x.cat==='EU';});
+  if(eu.length&&G.club.kind!=='EU')seq.push({replace:true,html:K('BREAKING NEWS')+'<div class="stamp ok">海外からオファー！</div>'+'<div style="margin-top:14px"><span class="pill g">'+esc(eu[0].c.name)+'</span></div>'+SM(esc(eu[0].c.country)+'・'+esc(eu[0].lg)),flash:'gold',confetti:true,wait:1300});
+  if(seq.length){fx(seq,offseason);return;}
+ }
+ var opts=[];
+ if(O.forced){
+  choose({kick:'OFF SEASON',title:'現役引退のとき',sub:O.msg,opts:[{t:'スパイクを脱ぐ',main:true,fn:retire}]});
+  return;
+ }
+ if(O.stay){
+  var ct=contract();
+  if(O.left>0)opts.push({t:esc(G.club.name)+'に残留',d:'契約はあと'+O.left+'年残っている。<br>年俸 '+yenS(ct.sal)+'（据え置き）',tags:[[lgName(),'g'],[roleOf(o,core),'']],fn:function(){G.offers=null;training('pro');}});
+  else{var rn=O.renew||{sal:salaryFor(G.club),yrs:yearsFor(G.age),fee:0};
+   var dif=rn.sal-ct.sal;
+   opts.push({t:esc(G.club.name)+'と契約更新',d:'年俸 '+yenS(ct.sal)+' → <b>'+yenS(rn.sal)+'</b>（'+(dif>=0?'+':'−')+yenS(Math.abs(dif))+'）／'+rn.yrs+'年契約',tags:[[lgName(),'g'],[roleOf(o,core),''],[dif>=0?'昇給':'減俸',dif>=0?'g':'r']],fn:function(){G.contract={years:rn.yrs,sal:rn.sal};G.offers=null;training('pro');}});}
+ }
+ O.list.forEach(function(x){
+  var c=x.c;
+  var tags=[[x.lg,'g'],[roleOf(o,coreOf(c.star)),'']];
+  (x.tags||[]).forEach(function(t){tags.push([t,'s']);});
+  opts.push({t:esc(c.name),d:x.desc,tags:tags,main:x.main,fn:function(){G.offers=null;joinClub(c,false,{sal:x.sal,yrs:x.yrs,fee:x.fee||0});}});
+ });
+ if(O.loan){var L=O.loan;opts.splice(1,0,{t:esc(L.c.name)+'へレンタル',d:L.lg+'（クラブ格 '+L.star.toFixed(1)+'）<br>1年間の期限付き移籍。年俸は保有元が負担',tags:[[L.lg,'g'],[roleOf(o,coreOf(L.star)),''],['レンタル','s']],main:true,fn:function(){G.offers=null;joinLoan(L.c);}});}
+ if(G.age>=33||(!O.stay&&!O.list.length))opts.push({t:'現役を引退する',d:'ここでキャリアに幕を下ろす。',tags:[['引退','r']],fn:retire});
+ var sub='市場価格 <b style="color:var(--amber)">'+yen(mvOf())+'</b>　'+(O.left>0?'契約残り '+O.left+'年':'<b>契約満了</b>')+'<br>'+(O.stay?'':'<b style="color:#F09A8D">'+esc(G.club.name)+'からは契約延長の話がなかった。</b><br>')+(O.list.length?'移籍のオファーが届いています。':'他クラブからのオファーはなかった。');
+ choose({kick:'OFF SEASON — '+G.age+'歳',title:'来季の所属先',full:true,sub:sub,opts:opts});
+}
+function buildOffers(){
+ var o=ovr(),age=G.age,core=clubCore(),r=G.lastRating,cur=G.club.name,k=G.club.kind;
+ var last=G.seasons[G.seasons.length-1];
+ var mx=(G.egg&&G.egg.maxAge)||41;
+ if(age>=mx)return {forced:true,msg:age+'歳。体はもう限界だった。長い長いサッカー人生に、別れを告げるときが来た。'};
+ if(mx>41)age=Math.min(age,33);
+ var ct=contract();
+ var stay=o>=core-7||(age<=23&&o>=core-12);
+ if(age>=36&&Math.random()<(age-35)*.12)stay=false;
+ if(ct.years>0)stay=true;
+ var cands=[];
+ allJ().forEach(function(c){
+  if(c.name===cur)return;
+  var cc=coreOf(c.star);
+  var s=o-cc+5+(r-6.5)*3+G.fame*.03-Math.max(0,age-30)*1.1+gauss()*2.5;
+  if(k==='EU'&&c.div===1)s+=2;
+  if(G.wantOut)s+=3;
+  if(s>0)cands.push({c:{kind:'J',name:c.name},star:c.star,lg:'J'+c.div,s:s,cat:'J'});
+ });
+ var euOk=age<=30;
+ EUROLIST.forEach(function(c){
+  if(c.name===cur||!euOk)return;
+  var cc=coreOf(c.star);
+  var s=o-cc+4+(r-6.6)*3+G.fame*.05+(G.called?2:0)-Math.max(0,age-26)*1.6+gauss()*2.5;
+  if(k==='J'&&clubDiv()>1)s-=3;
+  if(k==='J'&&c.tier==='S')s-=3;
+  if(G.wantOut)s+=2;if(G.loyal)s-=4;if(G.euroBuzz)s+=4;
+  if(s>0)cands.push({c:{kind:'EU',name:c.name,country:c.country,tier:c.tier,star:c.star},star:c.star,lg:LGN[c.country],s:s,cat:'EU'});
+ });
+ if(age>=28){
+  for(var cn in ASIAC){
+   ASIAC[cn].c.split(',').forEach(function(nm){
+    if(nm===cur)return;
+    var st=ASIAC[cn].star+((hash(nm)%31)-15)/100;
+    var s=o-coreOf(st)+3+(age-28)*.6+gauss()*2.5-(cn==='サウジアラビア'?(o<78?6:0):0);
+    if(s>0)cands.push({c:{kind:'AS',name:nm,country:cn,star:st},star:st,lg:LGN[cn],s:s,cat:'AS'});
+   });
+  }
+ }
+ G.wantOut=0;G.loyal=0;G.euroBuzz=0;
+ // 移籍金と予算
+ cands.forEach(function(x){x.fee=feeFor(x.c);x.sal=salaryFor(x.c);x.yrs=yearsFor(G.age);});
+ cands=cands.filter(function(x){return x.fee<=budget(x.c);});
+ // 選抜：欧州最上位1、J最上位1、ランダム1
+ var list=[],used={};
+ function take(x,main){if(!x||used[x.c.name]||list.length>=3)return;used[x.c.name]=1;x.main=main;list.push(x);}
+ cands.forEach(function(x){x.key=x.star+Math.random()*.5;});
+ var eu=cands.filter(function(x){return x.cat==='EU';}).sort(function(a,b){return b.key-a.key;});
+ var jj=cands.filter(function(x){return x.cat==='J';}).sort(function(a,b){return b.key-a.key;});
+ var as=cands.filter(function(x){return x.cat==='AS';});
+ take(eu[0],true);take(jj[0],!eu.length);
+ var rest=shuffle(cands.filter(function(x){return !used[x.c.name];}));
+ if(as.length&&age>=30&&Math.random()<.6)take(pick(as),false);
+ take(rest[0],false);
+ if(list.length<3&&eu[1]&&Math.random()<.5)take(eu[1],false);
+ list.forEach(function(x){
+  x.tags=[];
+  if(G.former[x.c.name])x.tags.push('古巣');
+  if(x.c.name===G.home)x.tags.push('地元');
+  if(x.cat==='EU'&&k!=='EU')x.tags.push('海外挑戦');
+  if(x.cat==='J'&&(k==='EU'||k==='AS'))x.tags.push('凱旋帰国');
+  if(x.cat==='AS'&&x.c.country==='サウジアラビア')x.tags.push('高額オファー');
+  x.desc=(x.cat==='EU'||x.cat==='AS'?x.c.country+'・':'')+x.lg+'（クラブ格 '+x.star.toFixed(1)+'）<br>'+dealTxt(x);
+ });
+ if(!stay&&!list.length){
+  if(age<37){
+   var jf=shuffle(JFL.slice()).slice(0,2);
+   jf.forEach(function(n){var x={c:{kind:'JFL',name:n,star:.5+Math.random()*.3,country:'JFL'},star:.65,lg:'JFL',tags:[],sal:.02,yrs:1,fee:0};x.desc='JFL。働きながらプレーを続ける<br>'+dealTxt(x);list.push(x);});
+  }else return {forced:true,msg:'どこからもオファーは届かなかった。'+age+'歳、決断のときだ。'};
+ }
+ var renew=ct.years>0?null:{sal:salaryFor(G.club),yrs:yearsFor(G.age),fee:0};
+ // レンタルの打診
+ var loan=null;
+ if((k==='J'||k==='EU')&&last&&last.startRate!=null&&last.startRate<.35&&G.age<=26&&ct.years>=2){
+  var pool=[];
+  allJ().forEach(function(c){var cc=coreOf(c.star);if(c.name!==cur&&o>=cc-1&&o<=cc+5)pool.push({c:{kind:'J',name:c.name},star:c.star,lg:'J'+c.div});});
+  if(k==='EU')EUROLIST.forEach(function(c){var cc=coreOf(c.star);if(c.name!==cur&&o>=cc-1&&o<=cc+5)pool.push({c:{kind:'EU',name:c.name,country:c.country,tier:c.tier,star:c.star},star:c.star,lg:LGN[c.country]});});
+  if(k==='EU')pool=pool.filter(function(x){return x.c.kind==='EU';}).concat(pool.filter(function(x){return x.c.kind==='J';}).slice(0,0));
+  pool.sort(function(a,b){return b.star-a.star;});
+  if(pool.length)loan=pick(pool.slice(0,4));
+ }
+ return {stay:stay,list:list,left:ct.years,renew:renew,loan:loan};
+}
+
+/* ============ レンタル ============ */
+function joinLoan(c){
+ G.loan={parent:G.club,num:G.num};
+ G.club=c;G.team=null;
+ if(c.kind==='EU'&&G.clQual[c.name]==null)G.clQual[c.name]=Math.random()<({S:.85,A:.35,B:.5,C:.12}[c.tier]||0);
+ var dd=ovr()-coreOf(c.kind==='J'?((findJ(c.name)||{c:{star:2}}).c.star):c.star);
+ setNum(pickNum(dd>=3?'ace':'reg'),c.name);
+ fx([{html:K('LOAN'),wait:500},{html:'<div class="big2">'+esc(c.name)+'へ</div>',flash:true,wait:700},{html:'<div class="stamp ok">期限付き移籍</div>',wait:700},{html:SM('1年間。保有元：'+esc(G.loan.parent.name)),wait:400}],function(){training('pro');});
+}
+function loanEnd(){
+ var last=G.seasons[G.seasons.length-1];
+ var good=last&&last.rating>=6.9&&(last.startRate||0)>=.6;
+ return {loanEnd:true,good:good,recall:good&&Math.random()<.5};
+}
+function loanEndUI(O){
+ save('offers');
+ var P=G.loan.parent,host=G.club,opts=[];
+ var back=function(bonus){G.club=P;var pn=G.loan.num;G.loan=null;G.offers=null;if(pn!=null)setNum(pn,P.name);if(bonus)G.trustBonus=1.5;training('pro');};
+ var sub;
+ if(O.good&&O.recall){
+  sub='活躍が認められ、保有元の'+esc(P.name)+'が呼び戻した。';
+  opts.push({t:esc(P.name)+'に戻る',d:'呼び戻し。来季は監督の信頼が厚い状態からスタート',tags:[['呼び戻し','g']],main:true,fn:function(){back(true);}});
+ }else if(O.good){
+  var fee=Math.round(mvOf()*.8*1000)/1000,deal={sal:salaryFor(host),yrs:yearsFor(G.age),fee:fee};
+  sub=esc(host.name)+'が、完全移籍での買い取りを申し出た。';
+  opts.push({t:esc(host.name)+'に完全移籍',d:dealTxt(deal),tags:[['買い取り','g']],main:true,fn:function(){var pn=G.loan.num;G.loan=null;G.offers=null;joinClub(host,false,deal);}});
+  opts.push({t:esc(P.name)+'に戻る',d:'保有元に戻って、ポジション争いに挑む',tags:[['復帰','s']],fn:function(){back(false);}});
+ }else{
+  sub='レンタル期間が終わった。保有元の'+esc(P.name)+'に戻る。';
+  opts.push({t:esc(P.name)+'に戻る',d:'もう一度、保有元で勝負する',main:true,fn:function(){back(false);}});
+ }
+ choose({kick:'LOAN END — '+G.age+'歳',title:'レンタル期間満了',full:true,sub:sub,opts:opts});
+}
+/* ============ 歴代の選手 ============ */
+function hofLoad(){try{return JSON.parse(localStorage.getItem(HOFKEY)||'[]');}catch(e){return [];}}
+function hofAdd(){
+ var t=careerTotals(),sc=legendScore(),rk=rankOf(sc);
+ var cnt={},ord=[];G.titles.forEach(function(tt){if(!cnt[tt.t]){cnt[tt.t]=0;ord.push(tt.t);}cnt[tt.t]++;});
+ var clubs=[];G.seasons.forEach(function(s){if(clubs[clubs.length-1]!==s.club)clubs.push(s.club);});
+ var r={id:Date.now(),n:G.name,pos:mainPos(),rk:rk[0],sc:sc,apps:t.apps,g:t.goals,a:t.assists,earn:Math.round((G.earn||0)*100)/100,
+  t:G.titles.length,caps:G.caps,peak:G.peak,num:G.num!=null?bestNum():null,y:(G.proStart||G.year)+'-'+(G.year-1),pref:G.pref,
+  tl:ord.slice(0,5).map(function(n){return n+(cnt[n]>1?'×'+cnt[n]:'');}),cl:clubs.slice(0,8)};
+ var a=hofLoad();a.push(r);a.sort(function(x,y){return y.sc-x.sc;});a=a.slice(0,100);
+ try{localStorage.setItem(HOFKEY,JSON.stringify(a));}catch(e){}
+}
+var hofKey='sc';
+function showHof(){
+ var a=hofLoad();
+ var S2=[['sc','ランク'],['earn','生涯年俸'],['g','得点'],['apps','出場'],['t','タイトル']];
+ $('hof-sort').innerHTML=S2.map(function(x){return '<button class="chip'+(x[0]===hofKey?' on':'')+'" data-k="'+x[0]+'">'+x[1]+'順</button>';}).join('');
+ $('hof-sort').querySelectorAll('.chip').forEach(function(c){c.onclick=function(){hofKey=c.dataset.k;showHof();};});
+ a.sort(function(x,y){return (y[hofKey]||0)-(x[hofKey]||0);});
+ var h='<tr><th>#</th><th class="l">選手</th><th>ランク</th><th>試合</th><th>得点</th><th>年俸計</th></tr>';
+ a.forEach(function(r,i){
+  h+='<tr class="hr" data-i="'+i+'"><td>'+(i+1)+'</td><td class="l">'+esc(r.n)+(r.num!=null?' <small style="color:var(--amber)">#'+r.num+'</small>':'')+'<br><small style="color:var(--dim)">'+r.pos+'・'+esc(r.pref)+'・'+r.y+'</small></td><td class="os" style="color:var(--amber)">'+r.rk+'</td><td>'+r.apps+'</td><td>'+r.g+'</td><td>'+yenS(r.earn)+'</td></tr>';
+  h+='<tr class="hd" data-i="'+i+'" style="display:none"><td></td><td class="l" colspan="5" style="font-size:12px;color:var(--dim);white-space:normal">'
+   +'アシスト '+r.a+'・代表 '+r.caps+'試合・最高OVR '+r.peak+'<br>'+(r.tl.length?'🏆 '+r.tl.map(esc).join('　'):'タイトルなし')+'<br>'+r.cl.map(esc).join(' → ')+'</td></tr>';
+ });
+ if(!a.length)h+='<tr><td colspan="6" class="l" style="color:var(--dim)">まだ引退した選手はいません。</td></tr>';
+ $('hof-t').innerHTML=h;
+ $('hof-t').querySelectorAll('tr.hr').forEach(function(tr){tr.style.cursor='pointer';tr.onclick=function(){var d=$('hof-t').querySelector('tr.hd[data-i="'+tr.dataset.i+'"]');d.style.display=d.style.display==='none'?'':'none';};});
+ setTop('歴代の選手');
+ show('s-hof');
+}
+$('btn-hofback').onclick=function(){show('s-title');setTop('ROAD TO LEGEND');};
+$('btn-hof').onclick=showHof;
+/* ============ 引退・総括 ============ */
+function careerTotals(){
+ var t={apps:0,goals:0,assists:0,seasons:G.seasons.length,eu:0};
+ G.seasons.forEach(function(s){t.apps+=s.apps;t.goals+=s.goals;t.assists+=s.assists;if(s.kind==='EU')t.eu++;});
+ return t;
+}
+function legendScore(){
+ var t=careerTotals(),sc=0;
+ sc+=t.apps*.04+t.goals*.32+t.assists*.18+G.caps*.35+G.capGoals*.5;
+ G.titles.forEach(function(x){
+  var n=x.t;
+  if(/CL優勝/.test(n))sc+=18;else if(/ACLE優勝/.test(n))sc+=7;
+  else if(/J1優勝/.test(n))sc+=6;else if(/J2優勝|J3優勝/.test(n))sc+=1.5;
+  else if(/リーグ・アン|プレミアリーグ|ブンデス|ラ・リーガ|セリエA/.test(n))sc+=10;
+  else if(/リーグ.*優勝|部優勝|エール|プリメイラ|プレミアシップ/.test(n))sc+=5;
+  else sc+=2.5;
+ });
+ G.awards.forEach(function(a){var n=a.t;sc+=/得点王/.test(n)?6:/MVP|最優秀選手/.test(n)?10:/ベストイレブン/.test(n)?3:/バロンドール/.test(n)?40:2;});
+ G.intl.forEach(function(x){
+  if(x.t==='W杯')sc+=[3,6,10,16,24,40][['グループリーグ敗退','ベスト16','ベスト8','ベスト4','準優勝','優勝'].indexOf(x.res)]||3;
+  else sc+=[1,2,3,6,8,12][['グループリーグ敗退','ベスト8','4位','銅メダル','銀メダル','金メダル'].indexOf(x.res)]||1;
+ });
+ sc+=Math.max(0,G.peak-78)*1.8;
+ G.seasons.forEach(function(s){if(s.kind==='EU')sc+=BIG5[(s.lg&&countryOfLg(s.lg))]?2.5:1.2;});
+ return Math.round(sc);
+}
+function countryOfLg(lg){for(var c in LGN)if(LGN[c]===lg)return c;return '';}
+function rankOf(sc){
+ if(sc>=260)return ['LEGEND','日本サッカーの伝説'];
+ if(sc>=160)return ['S','日本を代表した名選手'];
+ if(sc>=95)return ['A','記憶に残る名プレーヤー'];
+ if(sc>=50)return ['B','確かな足跡を残したプロ'];
+ if(sc>=20)return ['C','プロとして戦い抜いた'];
+ return ['D','夢を追い続けた'];
+}
+function retire(){
+ G.retired=true;G.offers=null;
+ if(!G.hofSaved){hofAdd();G.hofSaved=true;}
+ save('end');
+ var t=careerTotals(),rk=rankOf(legendScore());
+ var hi=rk[0]==='LEGEND'||rk[0]==='S';
+ fx([{html:K((G.year-1)+' — '+G.age+'歳'),wait:900},
+  {html:'<div class="big2">'+esc(G.name)+'は、<br>スパイクを脱いだ。</div>',wait:1400},
+  {html:SM('プロ'+t.seasons+'年　通算 '+t.apps+'試合 '+t.goals+'得点'),wait:1000},
+  {html:SM(G.titles.length?'獲得タイトル '+G.titles.length+'個':'タイトルには届かなかったけれど'),wait:1000},
+  {html:DOTS,wait:1400},
+  {replace:true,html:K('LEGEND RANK'),wait:300},
+  {html:'<div class="stamp rk">'+rk[0]+'</div>',flash:hi?'gold':true,confetti:hi,wait:600},
+  {html:'<div class="big2">'+rk[1]+'</div>',wait:400}],showEnd);
+}
+function showEnd(){
+ var t=careerTotals(),sc=legendScore(),rk=rankOf(sc);
+ var startY=G.proStart||G.year;
+ $('en-verdict').innerHTML='<div class="kicker">CAREER — '+G.age+'歳で引退</div><div class="big">'+esc(G.name)+'<br><span class="nw"><em>'+t.apps+'</em>試合</span> <span class="nw"><em>'+t.goals+'</em>得点</span></div><p class="sub" style="margin-top:8px"><span class="nw">'+G.pref+'出身・'+POSNAME[mainPos()]+'</span>　<span class="nw">プロ'+t.seasons+'年（'+startY+'〜'+(G.year-1)+'）</span></p>';
+ $('en-rank').innerHTML='<img class="hp" alt="" src="'+faceFile()+'"><div class="rkin"><div class="kicker" style="margin:0">LEGEND RANK</div><div class="rk">'+rk[0]+'</div><div class="rt">'+rk[1]+'</div></div>';
+ var hp=$('en-rank').querySelector('.hp');hp.onerror=function(){hp.onerror=null;hp.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(faceOf(null,400));};
+ var st=[[t.apps,'通算出場'],[t.goals,'通算得点'],[t.assists,'通算アシスト'],[G.caps||'—','代表出場'],[G.capGoals||'—','代表得点'],[G.peak,'最高OVR'],[yenS(G.earn||0),'生涯年俸'],[G.maxFee?yenS(G.maxFee):'—','最高移籍金'],[yenS(G.maxMV||0),'最高市場価格']];
+ $('en-stats').innerHTML=st.map(function(x){return '<div><b>'+x[0]+'</b><s>'+x[1]+'</s></div>';}).join('');
+ var f='';
+ var tl=G.titles.map(function(x){return '<li>'+x.year+'　<b>'+esc(x.t)+'</b><br><small style="color:var(--dim)">'+esc(x.club)+'</small></li>';}).join('');
+ f+='<details class="fold" open><summary>獲得タイトル（'+G.titles.length+'）</summary>'+(tl?'<ul class="list">'+tl+'</ul>':'<p class="sub" style="margin-top:8px">タイトルには届かなかった。</p>')+'</details>';
+ var aw=G.awards.map(function(x){return '<li>'+x.year+'　<b>'+esc(x.t)+'</b></li>';}).join('');
+ var it=G.intl.map(function(x){return '<li>'+x.year+' '+x.t+'　<b>'+x.res+'</b>（'+x.g+'得点）</li>';}).join('');
+ if(aw)f+='<details class="fold"><summary>個人賞（'+G.awards.length+'）</summary><ul class="list">'+aw+'</ul></details>';
+ if(it||G.caps)f+='<details class="fold"><summary>日本代表</summary><ul class="list"><li>通算 <b>'+G.caps+'</b>試合 <b>'+G.capGoals+'</b>得点</li>'+it+'</ul></details>';
+ var yr=(G.youthRec||[]).map(function(y){return '<li>'+y.age+'歳　'+esc(y.team)+'<br><small style="color:var(--dim)">'+esc(y.res)+'</small></li>';}).join('');
+ f+='<details class="fold"><summary>少年時代</summary><ul class="list">'+yr+'</ul></details>';
+ if(G.numHist&&G.numHist.length){
+  var nh=[];G.numHist.forEach(function(h){var l=nh[nh.length-1];if(!l||l.num!==h.num||l.club!==h.club)nh.push(h);});
+  f+='<details class="fold"><summary>背番号の歩み</summary><div class="shirts">'+nh.map(function(h){return '<div>'+shirtSVG(h.num,h.club,h.num<=11)+'<small>'+(h.year-BIRTH_YEAR)+'歳<br>'+esc(h.club)+'</small></div>';}).join('')+'</div></details>';
+ }
+ f+='<details class="fold"><summary>プロでの歩み</summary>'+historyTable()+'</details>';
+ $('en-folds').innerHTML=f;
+ setTop('引退　'+G.name);
+ show('s-end');
+ drawCard(t,rk);
+ var txt=shareText(t,rk);
+ $('btn-x').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt);
+ $('btn-copy').onclick=function(){
+  var b=this;var done=function(){b.textContent='コピーしました';setTimeout(function(){b.textContent='テキストをコピー';},1800);};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,done);else done();
+ };
+}
+function shareText(t,rk){
+ var best=G.titles.map(function(x){return x.t;});
+ var uniq=[];best.forEach(function(b){if(uniq.indexOf(b)<0)uniq.push(b);});
+ var clubs=[];G.seasons.forEach(function(s){if(clubs.indexOf(s.club)<0)clubs.push(s.club);});
+ var s='【Football Legend Road】\n'+G.name+'（'+mainPos()+'）のサッカー人生\n';
+ s+='通算'+t.apps+'試合'+t.goals+'得点'+(G.caps?'　代表'+G.caps+'試合':'')+'\n生涯年俸 '+yen(G.earn||0)+(G.maxFee?'　最高移籍金 '+yen(G.maxFee):'')+'\n';
+ if(uniq.length)s+='🏆 '+uniq.slice(0,3).join('・')+(uniq.length>3?' ほか':'')+'\n';
+ s+='経歴：'+clubs.slice(0,4).join('→')+(clubs.length>4?'→…':'')+'\n';
+ s+='ランク '+rk[0]+'「'+rk[1]+'」\n#FootballLegendRoad\n'+SITE+'\n';
+ return s;
+}
+var cardBlob=null;
+function bestNum(){var h=G.numHist||[];var a=h.filter(function(x){return x.num<=11;});return (a.length?a[a.length-1]:h[h.length-1]||{num:G.num}).num;}
+function faceFile(){var grp={GK:'gk',CB:'df',SB:'df',DM:'mf',CM:'mf',OM:'mf',WG:'fw',CF:'fw'}[mainPos()]||'mf';return 'img/flr-face-'+grp+((G.faceSeed||1)%2+1)+'.jpg';}
+function drawCard(t,rk){
+ var cv=document.createElement('canvas');cv.width=1200;cv.height=630;
+ var x=cv.getContext('2d');
+ var img=new Image(),imgOK=false;
+ function fit(str,maxW){if(x.measureText(str).width<=maxW)return str;while(str.length>1&&x.measureText(str+'…').width>maxW)str=str.slice(0,-1);return str+'…';}
+ function sp(v){if('letterSpacing' in x)x.letterSpacing=v;}
+ function go(){
+  x.fillStyle='#0E2240';x.fillRect(0,0,1200,630);
+  x.save();x.globalAlpha=.5;x.fillStyle='#11294C';
+  for(var i=-700;i<1300;i+=60){x.beginPath();x.moveTo(i,0);x.lineTo(i+30,0);x.lineTo(i+30+630,630);x.lineTo(i+630,630);x.closePath();x.fill();}
+  x.restore();
+  // 顔（右半分）
+  var RX=580,RW=620;
+  if(imgOK){try{
+   var iw=img.naturalWidth||RW,ih=img.naturalHeight||630,sc=Math.max(RW/iw,630/ih),sw=RW/sc,sh=630/sc;
+   x.drawImage(img,(iw-sw)/2,(ih-sh)*.12,sw,sh,RX,0,RW,630);
+  }catch(e){}}
+  var gh=x.createLinearGradient(RX,0,RX+RW,0);
+  gh.addColorStop(0,'rgba(14,34,64,1)');gh.addColorStop(.18,'rgba(14,34,64,.85)');gh.addColorStop(.52,'rgba(14,34,64,0)');gh.addColorStop(1,'rgba(14,34,64,0)');
+  x.fillStyle=gh;x.fillRect(RX,0,RW,630);
+  var gv=x.createLinearGradient(0,630,0,630*.65);
+  gv.addColorStop(0,'rgba(14,34,64,.9)');gv.addColorStop(1,'rgba(14,34,64,0)');
+  x.fillStyle=gv;x.fillRect(RX,0,RW,630);
+  x.fillStyle='#FFC21A';x.fillRect(0,0,14,630);
+  // 文字
+  x.textBaseline='alphabetic';
+  var TW=640;
+  function wrap(tokens,sep,maxW,maxL){
+   var lines=[],cur='';
+   tokens.forEach(function(tk){var t2=cur?cur+sep+tk:tk;if(x.measureText(t2).width<=maxW||!cur)cur=t2;else{lines.push(cur);cur=tk;}});
+   if(cur)lines.push(cur);
+   if(lines.length>maxL){lines=lines.slice(0,maxL);lines[maxL-1]=fit(lines[maxL-1]+' …',maxW);}
+   return lines.map(function(l){return fit(l,maxW);});
+  }
+  sp('4px');x.font='500 20px Oswald, sans-serif';x.fillStyle='#FFC21A';x.fillText('FOOTBALL LEGEND ROAD — CAREER',60,68);sp('0px');
+  var fs=76;x.font='900 '+fs+'px "Zen Kaku Gothic New", sans-serif';
+  while(x.measureText(G.name).width>TW&&fs>44){fs-=2;x.font='900 '+fs+'px "Zen Kaku Gothic New", sans-serif';}
+  x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=20;x.shadowOffsetY=4;x.fillStyle='#F2F5EE';x.fillText(G.name,56,152);x.restore();
+  if(G.num!=null){var nw=x.measureText(G.name).width;var bn=bestNum();if(56+nw+24+70<=60+TW){x.font='700 58px Oswald, sans-serif';x.fillStyle='#FFC21A';x.fillText(String(bn),56+nw+24,150);x.font='500 13px Oswald, sans-serif';x.fillStyle='rgba(242,245,238,.6)';x.fillText('No.',56+nw+24,96);}}
+  x.font='700 22px "Zen Kaku Gothic New", sans-serif';x.fillStyle='rgba(242,245,238,.75)';
+  x.fillText(POSNAME[mainPos()]+'・'+G.pref+'出身・プロ'+t.seasons+'年（'+(G.proStart||'')+'〜'+(G.year-1)+'）',60,194);
+  // ランク
+  x.font='700 66px Oswald, sans-serif';var rw=x.measureText(rk[0]).width+36;
+  x.fillStyle='#FFC21A';x.beginPath();if(x.roundRect)x.roundRect(60,214,rw,80,4);else x.rect(60,214,rw,80);x.fill();
+  x.fillStyle='#0E2240';x.fillText(rk[0],78,280);
+  var rf=28;x.font='900 '+rf+'px "Zen Kaku Gothic New", sans-serif';
+  while(x.measureText(rk[1]).width>TW-rw-18&&rf>18){rf--;x.font='900 '+rf+'px "Zen Kaku Gothic New", sans-serif';}
+  x.fillStyle='#F2F5EE';x.fillText(rk[1],60+rw+18,264);
+  // 数字
+  var cells=[[t.apps,'試合'],[t.goals,'得点'],[t.assists,'アシスト'],[G.caps,'代表'],[yenS(G.earn||0),'生涯年俸']],cx=60;
+  cells.forEach(function(c){
+   x.font='700 50px Oswald, sans-serif';x.fillStyle='#F2F5EE';var w1=x.measureText(String(c[0])).width;x.fillText(String(c[0]),cx,362);
+   x.font='700 18px "Zen Kaku Gothic New", sans-serif';x.fillStyle='rgba(242,245,238,.65)';var w2=x.measureText(c[1]).width;x.fillText(c[1],cx,388);
+   cx+=Math.max(w1,w2)+30;
+  });
+  // タイトル（同じものは ×回数）
+  var cnt={},ord=[];G.titles.forEach(function(tt){if(!cnt[tt.t]){cnt[tt.t]=0;ord.push(tt.t);}cnt[tt.t]++;});
+  var tl=ord.map(function(n){return n+(cnt[n]>1?'×'+cnt[n]:'');});
+  x.font='900 22px "Zen Kaku Gothic New", sans-serif';x.fillStyle='#FFC21A';
+  var tls=tl.length?wrap(tl,'　',TW-34,2):['タイトルなし'];
+  if(tl.length)x.fillText('🏆',60,434);
+  tls.forEach(function(l,i){x.fillText(l,tl.length?94:60,434+i*30);});
+  var yy=434+tls.length*30+10;
+  var clubs=[];G.seasons.forEach(function(s){if(clubs[clubs.length-1]!==s.club)clubs.push(s.club);});
+  x.font='700 19px "Zen Kaku Gothic New", sans-serif';x.fillStyle='rgba(242,245,238,.85)';
+  var cls=wrap(clubs,' → ',TW,yy>545?1:2);
+  cls.forEach(function(l,i){x.fillText(l,60,yy+i*26);});
+  yy+=cls.length*26+4;
+  var bi=G.intl.filter(function(i){return i.t==='W杯';}).map(function(i){return i.year+'W杯 '+i.res;});
+  if(bi.length&&yy<612){x.font='700 18px "Zen Kaku Gothic New", sans-serif';x.fillStyle='#8FD3FF';x.fillText(fit(bi.join('　'),TW),60,yy+6);}
+  // 全盛期レーダー
+  var pab=G.peakAb||G.ab,PX=850,PY=300,PW=330,PH=318;
+  x.fillStyle='rgba(10,24,46,.78)';x.beginPath();if(x.roundRect)x.roundRect(PX,PY,PW,PH,10);else x.rect(PX,PY,PW,PH);x.fill();
+  x.strokeStyle='rgba(255,194,26,.6)';x.lineWidth=1.5;x.stroke();
+  sp('3px');x.font='500 16px Oswald, sans-serif';x.fillStyle='#FFC21A';x.fillText('PEAK'+(G.peakAge?' — '+G.peakAge+'歳':''),PX+18,PY+28);sp('0px');
+  x.textAlign='right';x.font='700 30px Oswald, sans-serif';x.fillStyle='#F2F5EE';x.fillText('OVR '+G.peak,PX+PW-16,PY+32);x.textAlign='left';
+  (function(){
+   var n=8,cx=PX+PW/2,cy=PY+178,R=86,ang=function(k){return -Math.PI/2+k*2*Math.PI/n;};
+   x.strokeStyle='rgba(242,245,238,.22)';x.lineWidth=1.2;
+   for(var ring=1;ring<=4;ring++){x.beginPath();for(var i=0;i<=n;i++){var a=ang(i%n),r=R*ring/4;if(i)x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);else x.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}x.stroke();}
+   for(var j=0;j<n;j++){x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(ang(j))*R,cy+Math.sin(ang(j))*R);x.stroke();}
+   x.beginPath();
+   AB.forEach(function(k,i){var r2=R*clamp((pab[k]-30)/69,.05,1),px=cx+Math.cos(ang(i))*r2,py=cy+Math.sin(ang(i))*r2;if(i)x.lineTo(px,py);else x.moveTo(px,py);});
+   x.closePath();x.fillStyle='rgba(255,194,26,.42)';x.fill();x.strokeStyle='#FFC21A';x.lineWidth=2.5;x.stroke();
+   x.textAlign='center';x.textBaseline='middle';
+   AB.forEach(function(k,i){var a=ang(i),lx=cx+Math.cos(a)*(R+40),ly=cy+Math.sin(a)*(R+24);
+    x.fillStyle='rgba(242,245,238,.9)';x.font='700 13px "Zen Kaku Gothic New", sans-serif';x.fillText(k==='POS'?'ポジション':ABJ[k],lx,ly-9);
+    x.fillStyle='#FFC21A';x.font='700 17px Oswald, sans-serif';x.fillText(String(Math.round(pab[k])),lx,ly+9);});
+   x.textAlign='left';x.textBaseline='alphabetic';
+  })();
+  x.textAlign='right';sp('3px');x.font='700 16px Oswald, sans-serif';x.fillStyle='rgba(242,245,238,.8)';x.fillText('#FootballLegendRoad',1172,40);sp('0px');x.textAlign='left';
+  cv.toBlob(function(b){cardBlob=b;$('en-img').src=URL.createObjectURL(b);});
+ }
+ var ready=function(){if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go();};
+ var file=faceFile();
+ img.onload=function(){imgOK=true;ready();};
+ img.onerror=function(){
+  img.onerror=ready;img.onload=function(){imgOK=true;ready();};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(faceOf(null,620));
+ };
+ img.src=file;
+}
+$('btn-saveimg').onclick=function(){
+ if(!cardBlob)return;var a=document.createElement('a');a.href=URL.createObjectURL(cardBlob);a.download='flr-career.png';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+};
+$('btn-shareimg').onclick=function(){
+ if(!cardBlob)return;
+ var t=careerTotals(),rk=rankOf(legendScore());
+ var file=new File([cardBlob],'flr-career.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:shareText(t,rk)}).catch(function(){});}
+ else $('btn-saveimg').onclick();
+};
+$('btn-again').onclick=function(){clearSave();location.reload();};
+
+/* ============ 起動 ============ */
+function randName(){return pick(SEI)+' '+pick(MEI);}
+function initBirth(){
+ $('i-name').value=randName();
+ var s=$('i-pref');s.innerHTML='<option value="-1">ランダム</option>'+PREFS.map(function(p,i){return '<option value="'+i+'">'+p[0]+'</option>';}).join('');
+ show('s-birth');
+}
+$('btn-rname').onclick=function(){$('i-name').value=randName();};
+$('btn-new').onclick=function(){
+ var sv=loadSave();
+ if(sv&&!sv.retired&&!confirmOverwrite())return;
+ initBirth();
+};
+function confirmOverwrite(){
+ // ダイアログは使わず、ボタンを2段階にする
+ var b=$('btn-new');
+ if(b.dataset.ok){return true;}
+ b.dataset.ok='1';b.textContent='今のセーブを消して始める';b.style.background='var(--clay)';b.style.color='var(--chalk)';
+ return false;
+}
+$('btn-born').onclick=function(){
+ var nm=($('i-name').value||'').trim()||randName();
+ var pi=parseInt($('i-pref').value,10);if(pi<0)pi=rnd(PREFS.length);
+ newGame(nm.slice(0,14),pi);
+ save('birthcard');
+ birthShow();
+};
+function birthHint(){var ssr=G.traits.some(function(t){return trR(t)==='SSR';});return G.egg?G.egg.msg:ssr&&!G.legend?'この子の素質に、病院中がざわついた。':G.legend?'抱き上げた瞬間、助産師が息をのんだ。':G.P>=80?'よく動く赤ちゃんだと、病院中で評判に。':G.P>=71?'元気な産声が響いた。':'ごく普通の、かわいい男の子。';}
+function reelFont(t){var n=t.length;return n<=6?14:n<=7?13:n<=8?12:n<=9?11:10;}
+function slotItem(finals){
+ finals=finals||G.traits.map(function(t){return {n:t,r:trR(t)};});
+ var n=finals.length;
+ var pool=TRAITS.map(function(t){return t.n;});
+ for(var k in LOCALT)LOCALT[k].forEach(function(x){pool.push(x[0]);});
+ var html='<div class="slots">'+finals.map(function(t,i){return '<div class="reel spin"><small>'+(n===1?'NEW':'素質 '+(i+1))+'</small><b>？</b><i></i></div>';}).join('')+'</div>';
+ return {html:html,wait:900+n*700,run:function(d,quick){
+  var reels=d.querySelectorAll('.reel'),tm=null,stops=[],done=0,fxel=$('fx');
+  function fin(i,q){var r=reels[i],f=finals[i];if(r.classList.contains('stop'))return;r.classList.remove('spin');r.classList.add('stop','r'+f.r);
+   var b=r.querySelector('b');b.textContent=f.n;b.style.fontSize=reelFont(f.n)+'px';
+   r.querySelector('i').textContent=f.r==='L'?'地元・'+G.pref:RLABEL[f.r];
+   if(f.r==='L')r.querySelector('small').textContent='地元枠！';
+   if(!q&&(f.r==='SSR'||f.r==='UR')){flash(fxel,'gold');confetti(fxel);}
+   else if(!q&&(f.r==='SR'||f.r==='L'))flash(fxel);}
+  function finishAll(){clearInterval(tm);stops.forEach(clearTimeout);for(var i=0;i<n;i++)fin(i,true);}
+  if(quick){finishAll();return null;}
+  tm=setInterval(function(){for(var i=0;i<n;i++){var r=reels[i];if(r.classList.contains('spin')){var t=pick(pool),b=r.querySelector('b');b.textContent=t;b.style.fontSize=reelFont(t)+'px';}}},70);
+  for(var i=0;i<n;i++)(function(i){stops.push(setTimeout(function(){fin(i,false);done++;if(done>=n)clearInterval(tm);},800+i*700));})(i);
+  return finishAll;
+ }};
+}
+/* 才能開花 */
+function tryAwaken(p){
+ if((G.awakenN||0)>=2||G.traits.length>=5)return null;
+ if(Math.random()>=p)return null;
+ var t=drawTrait(RW_AWAKE,G.traits);
+ for(var k in t.ab){G.pot[k]=clamp(G.pot[k]+t.ab[k],30,99);G.ab[k]=clamp(G.ab[k]+t.ab[k]*.6,1,99);}
+ G.traits.push(t.n);G.trR=G.trR||{};G.trR[t.n]=t.r;G.awakenN=(G.awakenN||0)+1;
+ G.youth.push({age:G.age,t:'才能開花：'+t.n});
+ return t;
+}
+function awakenSeq(t){
+ return [{replace:true,html:K('AWAKENING — '+G.age+'歳'),wait:500},
+  {html:'<div class="huge">才能開花！</div>',flash:'gold',wait:900},
+  slotItem([{n:t.n,r:t.r}]),
+  {html:SM('眠っていた才能が目を覚ました。'),wait:500}];
+}
+function birthShow(){
+ var seq=[{html:K(BIRTH_YEAR+' — '+G.pref),wait:900},{html:'<div class="heart">♥</div>',wait:1700},{html:SM('ドクン、ドクン……'),wait:1000},
+  {replace:true,html:'<div class="huge">おぎゃあ！</div>',flash:G.legend?'gold':true,wait:900},
+  {html:SM(G.pref+'で、新しい命が生まれた。'),wait:1000},
+  {replace:true,html:K('NAME'),wait:300},{html:'<div class="name">'+esc(G.name)+'</div>',wait:1000},
+  {html:'<span class="pill">利き足　'+G.foot+'</span>',wait:650}];
+ if(G.egg)seq.splice(seq.length-1,0,{html:K('✦ HIDDEN COMMAND ✦'),flash:'gold',confetti:true,wait:900});
+ seq.push({html:K('POTENTIAL'),wait:350});
+ seq.push(slotItem());
+ seq.push({html:SM(G.egg?G.egg.msg:birthHint()),cls:G.egg||G.legend||G.P>=80?'gold':'',wait:900});
+ if(G.legend&&!G.egg)seq.push({html:'<div class="big2" style="color:var(--amber)">……この子は、何かが違う。</div>',flash:'gold',confetti:true,wait:900});
+ fx(seq,showBirthCard);
+}
+function showBirthCard(){
+ var hint=birthHint();
+ choose({kick:'BIRTH — '+(BIRTH_YEAR),title:esc(G.name)+'、誕生',full:true,
+  sub:G.pref+'で生まれた。'+hint+'<br>利き足は'+G.foot+'。授かった素質：'+G.traits.map(function(t){return t+'（'+RLABEL[trR(t)]+'）';}).join('・'),
+  opts:[{t:'6歳になって、サッカーと出会う',main:true,fn:startLife}]});
+}
+function resume(sv){
+ G=sv;
+ var ph=G.phase||'';
+ if(ph==='birthcard')showBirthCard();
+ else if(ph.indexOf('train:')===0){training(ph.slice(6));}
+ else if(ph==='pos')afterElemA();
+ else if(ph==='jhs')afterElem();
+ else if(ph==='hs')afterJhs();
+ else if(ph==='entry18')entryOffers(18);
+ else if(ph==='entry22')entryOffers(22);
+ else if(ph==='result'){var r=G.seasons[G.seasons.length-1];showResult(r,null);}
+ else if(ph==='offers')offseason();
+ else if(ph==='end')showEnd();
+ else showBirthCard();
+}
+(function boot(){
+ var sv=loadSave();
+ if(sv&&sv.v===1){
+  $('t-cont').style.display='';
+  $('t-contsub').textContent=sv.name+'　'+sv.age+'歳'+(sv.club?'　'+sv.club.name:'')+(sv.retired?'（引退済み）':'');
+  $('btn-continue').onclick=function(){resume(sv);};
+  $('btn-new').classList.add('ghost');
+ }
+ $('btn-reset').onclick=function(e){e.preventDefault();clearSave();location.reload();};
+ if(hofLoad().length)$('btn-hof').style.display='';
+})();
+// テスト用フック
+window.__FLR={get G(){return G;},get S(){return S;}};
+})();
+</script>
+</body>
+</html>
