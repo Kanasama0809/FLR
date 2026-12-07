@@ -121,6 +121,13 @@ p{margin:0 0 .8em;}
 .stat u{text-decoration:none;font-family:"Oswald",sans-serif;font-weight:700;font-size:13px;text-align:right;}
 .stat u em{font-style:normal;font-size:10.5px;color:#1F8A4C;margin-left:3px;}
 .stat u em.dn{color:var(--clay);}
+.stat.lb .bar{overflow:visible;background:rgba(255,194,26,.25);}
+.stat.lb .bar i{background:linear-gradient(90deg,#FFC21A,#FFF3B0);box-shadow:0 0 8px #FFC21A;}
+.stat.lb u{color:#C98A00;}
+.hardb{display:inline-block;margin-left:8px;padding:1px 7px;background:#D0412C;color:#F2F5EE;font:700 11px/1.5 Oswald,sans-serif;letter-spacing:.12em;border-radius:2px;vertical-align:middle;}
+.hardbtn{background:#D0412C!important;color:#F2F5EE!important;}
+.lbh{color:var(--amber);text-shadow:0 0 24px rgba(255,194,26,.8);}
+.lbt{color:var(--amber)!important;font-weight:900;}
 .mini{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.22);border-radius:3px;padding:10px 12px;margin-top:14px;}
 .mini .mo{font-family:"Oswald",sans-serif;font-weight:700;font-size:30px;line-height:1;color:var(--amber);min-width:44px;text-align:center;}
 .mini .mt{flex:1;font-size:13px;line-height:1.45;}
@@ -307,6 +314,8 @@ details.fold[open] summary::after{content:"－";}
     <p class="sub" id="t-contsub" style="margin:8px 0 0"></p>
   </div>
   <button class="btn cta" id="btn-new">新しい人生を始める</button>
+  <button class="btn cta hardbtn" id="btn-hard" style="margin-top:10px;display:none">HARDモードで始める</button>
+  <p class="hint" id="t-hardsub" style="display:none;margin-top:6px">才能は渋く、プロへの道は狭い。そのかわり、<b>99の壁を超える「限界突破」</b>が起きる。</p>
   <button class="btn ghost small" id="btn-hof" style="margin-top:10px;display:none">歴代の選手</button>
   <p class="hint">途中で閉じても、進路を選ぶ画面ごとに自動でセーブされます。</p>
 </section>
@@ -315,7 +324,7 @@ details.fold[open] summary::after{content:"－";}
 <section class="screen" id="s-birth">
   <div class="sec">
     <div class="kicker">BIRTH</div>
-    <h2>選手が生まれます</h2>
+    <h2>選手が生まれます<span class="hardb" id="b-hard" style="display:none">HARD</span></h2>
     <p class="sub">名前と出身地を決めてください。素質はランダムです。<br>……名前によっては、何かが起きるかも？</p>
     <label class="fld">名前<input type="text" id="i-name" maxlength="14" autocomplete="off"></label>
     <button class="btn ghost small" id="btn-rname" style="margin-top:8px">名前をおまかせ</button>
@@ -500,7 +509,7 @@ var TRAITS=[
  {n:'天才',r:'SSR',ab:{DRI:7,JDG:7,ATK:4,POS:3,SPD:2,STA:1,DEF:1,PHY:1}},
  {n:'サッカーの申し子',r:'SSR',ab:{ATK:4,DEF:4,PHY:4,SPD:4,STA:4,DRI:4,POS:4,JDG:4}},
  {n:'百年に一人の逸材',r:'SSR',ab:{ATK:5,DEF:3,PHY:3,SPD:5,STA:3,DRI:5,POS:4,JDG:4}}];
-var RW_BIRTH={N:55,R:30,SR:12,SSR:3},RW_AWAKE={N:30,R:38,SR:24,SSR:8};
+var RW_BIRTH={N:55,R:30,SR:12,SSR:3},RW_HARD={N:63,R:27,SR:8,SSR:2},RW_AWAKE={N:30,R:38,SR:24,SSR:8};
 var RLABEL={N:'N',R:'R',SR:'SR',SSR:'SSR',UR:'UR',L:'地元'};
 function drawTrait(w,ex){
  ex=ex||[];var tot=0,k;for(k in w)tot+=w[k];var x=Math.random()*tot,r='N';
@@ -518,6 +527,8 @@ var KEY='flr_save_v1',HOFKEY='flr_hof_v1',SITE='https://kanasama0809.github.io/F
 var G=null, S=null;
 var BIRTH_YEAR=2026;
 
+function CAP(){return G&&G.hard?130:99;}
+function HM(a,b){return G&&G.hard?a:b;}
 function abv(k){return G.ab[k];}
 function ovrAt(pos){var w=W[pos],s=0;for(var k in w)s+=w[k]*G.ab[k];return s;}
 function ovr(){
@@ -622,15 +633,17 @@ var LOCALT={
  '宮崎':[['キャンプ地育ち',{STA:3,SPD:3}],['日向の太陽',{STA:5}]],
  '鹿児島':[['薩摩の気迫',{PHY:3,DEF:3}],['桜島の噴火力',{ATK:5}]],
  '沖縄':[['南国のリズム',{DRI:5,SPD:1}],['海人の体幹',{PHY:5}]]};
-function newGame(name,prefIdx){
- var P=clamp(Math.round(70+gauss()*7),55,88);
- var legend=Math.random()<.012;if(legend)P=91+rnd(5);
- var t1=drawTrait(RW_BIRTH),t2=drawTrait(RW_BIRTH,[t1.n]);
+function newGame(name,prefIdx,hard){
+ G={hard:!!hard};
+ var P=hard?clamp(Math.round(64+gauss()*7),50,84):clamp(Math.round(70+gauss()*7),55,88);
+ var legend=Math.random()<(hard?.008:.012);if(legend)P=hard?89+rnd(5):91+rnd(5);
+ var RWB=hard?RW_HARD:RW_BIRTH;
+ var t1=drawTrait(RWB),t2=drawTrait(RWB,[t1.n]);
  var foot=Math.random()<.05?'両足':(Math.random()<.24?'左足':'右足');
  var egg=findEgg(name);
  if(egg){P=egg.P;legend=P>=95;if(egg.foot)foot=egg.foot;}
  var pfx=PREFS[prefIdx][0],lt0=pick(LOCALT[pfx]||[['地元の誇り',{STA:3,JDG:2}]]);
- var t3=Math.random()<.3?{n:lt0[0],r:'L',ab:lt0[1],loc:1}:drawTrait(RW_BIRTH,[t1.n,t2.n]);
+ var t3=Math.random()<.3?{n:lt0[0],r:'L',ab:lt0[1],loc:1}:drawTrait(RWB,[t1.n,t2.n]);
  var tr=egg?egg.tr.slice(0,2).map(function(n){return {n:n,r:'UR',ab:{}};}):[t1,t2];
  if(tr.length<2)tr.push(t2);
  tr.push(t3);
@@ -640,11 +653,11 @@ function newGame(name,prefIdx){
   if(egg){if(egg.ab[k])b+=egg.ab[k];}
   tr.forEach(function(t){if(t.ab[k])b+=t.ab[k];});
   if(foot==='両足'&&k==='DRI')b+=3;
-  pot[k]=clamp(b,35,99);
+  pot[k]=clamp(b,35,CAP());
   ab[k]=clamp(pot[k]*fA(6)*(egg&&egg.early||1)+gauss()*1.5,8,60);
  });
  var pf=PREFS[prefIdx];
- G={v:1,name:name,pref:pf[0],home:pf[1],age:6,year:BIRTH_YEAR+6,foot:foot,traits:tr.map(function(t){return t.n;}),
+ G={v:1,hard:!!hard,name:name,pref:pf[0],home:pf[1],age:6,year:BIRTH_YEAR+6,foot:foot,traits:tr.map(function(t){return t.n;}),
   P:P,legend:legend,pot:pot,ab:ab,pos:null,focus:['ATK','SPD'],fame:0,path:{},youth:[],
   club:null,seasons:[],titles:[],awards:[],caps:0,capGoals:0,intl:[],former:{},peak:0,
   lg:null,aclClubs:[],clQual:{},lastRating:6.4,phase:'birthcard',called:false,offers:null};
@@ -710,7 +723,7 @@ function cardHTML(prev,opt){
  opt=opt||{};
  var o=ovr(),d=prev?o-prev.ovr:0;
  var h='<div class="card'+(opt.enter?' enter':'')+'"><div class="head"><div class="nm">';
- h+='<span class="pos">'+(G.pos||'未定')+'</span>';
+ h+='<span class="pos">'+(G.pos||'未定')+'</span>'+(G.hard?'<span class="hardb">HARD</span>':'');
  h+='<div class="pname">'+esc(G.name)+'</div>';
  h+='<div class="pmeta">'+G.age+'歳・'+G.pref+'出身・'+G.foot+(G.club?'<br>'+esc(clubLabel()):(G.team?'<br>'+esc(G.team):''))+(G.club&&G.num!=null?'<br><span class="nw">背番号 '+G.num+'</span>'+(G.loan?'・<span class="nw">レンタル中（保有：'+esc(G.loan.parent.name)+'）</span>':''):'')+(G.club?'<br><span class="nw">年俸 '+yenS(contract().sal)+'</span>・<span class="nw">市場価格 '+yenS(mvOf())+'</span>':'')+'</div>';
  h+='</div><div class="ovr"><b>'+o+'</b><em>OVERALL</em>'+(prev&&d!==0?'<i class="'+(d<0?'dn':'')+'">'+(d>0?'+':'')+d+'</i>':'')+'</div></div>';
@@ -720,7 +733,7 @@ function cardHTML(prev,opt){
   AB.forEach(function(k){
    var v=Math.round(G.ab[k]),hi=G.focus.indexOf(k)>=0;
    var dd=prev?v-Math.round(prev.ab[k]):0;
-   h+='<div class="stat"><s>'+ABJ[k]+'</s><div class="bar"><i class="'+(hi?'hi':'')+'" style="width:'+v+'%"></i></div><u>'+v+(dd?'<em class="'+(dd<0?'dn':'')+'">'+(dd>0?'+':'')+dd+'</em>':'')+'</u></div>';
+   h+='<div class="stat'+(v>99?' lb':'')+'"><s>'+ABJ[k]+'</s><div class="bar"><i class="'+(hi?'hi':'')+'" style="width:'+Math.min(100,v)+'%"></i></div><u>'+v+(dd?'<em class="'+(dd<0?'dn':'')+'">'+(dd>0?'+':'')+dd+'</em>':'')+'</u></div>';
   });
   h+='</div>';
  }
@@ -732,7 +745,7 @@ function miniHTML(){
 function animCard(root,prev){
  if(!prev)return;
  var bars=root.querySelectorAll('.stat .bar i');
- bars.forEach(function(b,i){var to=b.style.width;b.style.transition='none';b.style.width=Math.round(prev.ab[AB[i]])+'%';b.dataset.to=to;});
+ bars.forEach(function(b,i){var to=b.style.width;b.style.transition='none';b.style.width=Math.min(100,Math.round(prev.ab[AB[i]]))+'%';b.dataset.to=to;});
  var ob=root.querySelector('.ovr b');var o1=parseInt(ob.textContent,10),o0=prev.ovr;ob.textContent=o0;
  setTimeout(function(){
   bars.forEach(function(b){b.style.transition='';b.style.width=b.dataset.to;});
@@ -742,14 +755,17 @@ function animCard(root,prev){
 }
 function radarSVG(cur,base){
  var n=8,cx=150,cy=122,R=78,ang=function(k){return -Math.PI/2+k*2*Math.PI/n;};
- function pt(i,v){var r=R*clamp((v-10)/89,.03,1);return (cx+Math.cos(ang(i))*r).toFixed(1)+','+(cy+Math.sin(ang(i))*r).toFixed(1);}
- var s='<svg viewBox="0 0 300 250" class="radar">';
+ function pt(i,v){var r=v>99?R*Math.min(1.42,1+(v-99)*.032):R*clamp((v-10)/89,.03,1);return (cx+Math.cos(ang(i))*r).toFixed(1)+','+(cy+Math.sin(ang(i))*r).toFixed(1);}
+ var s='<svg viewBox="-12 -30 324 300" class="radar">';
  for(var g=1;g<=4;g++){var ps=[];for(var i=0;i<n;i++){var r=R*g/4;ps.push((cx+Math.cos(ang(i))*r).toFixed(1)+','+(cy+Math.sin(ang(i))*r).toFixed(1));}s+='<polygon points="'+ps.join(' ')+'" fill="none" stroke="rgba(242,245,238,.18)"/>';}
  for(var j=0;j<n;j++)s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(ang(j))*R).toFixed(1)+'" y2="'+(cy+Math.sin(ang(j))*R).toFixed(1)+'" stroke="rgba(242,245,238,.14)"/>';
  if(base)s+='<polygon points="'+AB.map(function(k,i){return pt(i,base[k]);}).join(' ')+'" fill="rgba(143,211,255,.12)" stroke="#8FD3FF" stroke-dasharray="4 3" stroke-width="1.5"/>';
+ var over=AB.some(function(k){return cur[k]>99;});
+ if(over)s+='<polygon points="'+AB.map(function(k,i){return (cx+Math.cos(ang(i))*R).toFixed(1)+','+(cy+Math.sin(ang(i))*R).toFixed(1);}).join(' ')+'" fill="none" stroke="#FFC21A" stroke-opacity=".55" stroke-dasharray="2 3"/>';
  s+='<polygon class="cur" points="'+AB.map(function(k,i){return pt(i,cur[k]);}).join(' ')+'" fill="rgba(255,194,26,.38)" stroke="#FFC21A" stroke-width="2.5"/>';
+ AB.forEach(function(k,i){if(cur[k]>99){var p=pt(i,cur[k]).split(',');s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#FFF3B0" stroke="#FFC21A" stroke-width="2"><animate attributeName="r" values="3.5;6;3.5" dur="1.2s" repeatCount="indefinite"/></circle>';}});
  AB.forEach(function(k,i){
-  var lx=cx+Math.cos(ang(i))*(R+34),ly=cy+Math.sin(ang(i))*(R+22),v=Math.round(cur[k]),d=base?v-Math.round(base[k]):0;
+  var ex=cur[k]>99?R*Math.min(.42,(cur[k]-99)*.032):0,lx=cx+Math.cos(ang(i))*(R+34+ex),ly=cy+Math.sin(ang(i))*(R+22+ex*.8),v=Math.round(cur[k]),d=base?v-Math.round(base[k]):0;
   s+='<text x="'+lx.toFixed(1)+'" y="'+(ly-5).toFixed(1)+'" text-anchor="middle" font-size="11" fill="rgba(242,245,238,.8)" font-weight="700">'+ABJ[k]+'</text>';
   s+='<text x="'+lx.toFixed(1)+'" y="'+(ly+10).toFixed(1)+'" text-anchor="middle" font-size="13" font-family="Oswald,sans-serif" font-weight="700" fill="#FFC21A">'+v+(d>0?'<tspan fill="#7BE0A1" font-size="10"> +'+d+'</tspan>':d<0?'<tspan fill="#F09A8D" font-size="10"> '+d+'</tspan>':'')+'</text>';
  });
@@ -1103,24 +1119,24 @@ function growYear(env,play){
  var a=G.age;
  AB.forEach(function(k){
   var cur=G.ab[k],g=0;
-  if(a<27)G.pot[k]=clamp(G.pot[k]+(env-1)*3+(play-1)*2,30,99);
+  if(a<27)G.pot[k]=clamp(G.pot[k]+(env-1)*3+(play-1)*2,30,CAP());
   var tgt=G.pot[k]*fA(a+1)*(G.egg&&G.egg.early&&a<20?G.egg.early:1);
   if(a<30){g=(tgt-cur)*.8*env*play;if(g<0)g*=.25;g+=gauss()*.7;}
-  if(G.focus.indexOf(k)>=0&&a<32&&cur<tgt+3){g+=.7;G.pot[k]=Math.min(99,G.pot[k]+.2);}
+  if(G.focus.indexOf(k)>=0&&a<32&&cur<tgt+3){g+=.7;G.pot[k]=Math.min(CAP(),G.pot[k]+.2);}
   if(a>=29){
    var phys=(k==='SPD'||k==='STA'||k==='PHY'),ment=(k==='JDG'||k==='POS');
    var d=phys?(a-28)*.55+.3:ment?(a>=33?(a-32)*.4:-.3):(a>=30?(a-29)*.32+.1:0);
-   g-=d*(.7+Math.random()*.6)*(G.egg?G.egg.decline:1);
+   g-=d*(.7+Math.random()*.6)*(G.egg?G.egg.decline:1)*HM(1.25,1);
   }
-  G.ab[k]=clamp(cur+g,1,99);
+  G.ab[k]=clamp(cur+g,1,CAP());
  });
  var oc=ovr();if(oc>=G.peak||!G.peakAb){G.peakAb=JSON.parse(JSON.stringify(G.ab));G.peakAge=G.age+1;}
  G.peak=Math.max(G.peak,oc);
 }
 function applyFx(fx){
  if(!fx)return;
- if(fx.ab)for(var k in fx.ab){G.ab[k]=clamp(G.ab[k]+fx.ab[k],1,99);}
- if(fx.pot)for(var k2 in fx.pot){G.pot[k2]=clamp(G.pot[k2]+fx.pot[k2],30,99);}
+ if(fx.ab)for(var k in fx.ab){G.ab[k]=clamp(G.ab[k]+fx.ab[k],1,CAP());}
+ if(fx.pot)for(var k2 in fx.pot){G.pot[k2]=clamp(G.pot[k2]+fx.pot[k2],30,CAP());}
  if(fx.fame)G.fame=clamp(G.fame+fx.fame,0,100);
 }
 
@@ -1142,7 +1158,7 @@ function startLife(){
    {t:'地元の少年団',d:'友だちと楽しく。試合にはたくさん出られる。',tags:[['確実に入れる']],fn:function(){enterElem('shonen');}},
    {t:'街クラブ',d:'技術を重視する指導。少年団より練習はハード。',tags:[['確実に入れる']],fn:function(){enterElem('machi');}},
    {t:esc(G.home)+'のスクール',d:'Jクラブのアカデミー。<b>セレクションあり</b>。合格すれば最高の環境。',tags:[['セレクション','r']],main:true,fn:function(){
-     var p=clamp(.28+rel()*.07+homeDivFactor()*.05,.1,.85);
+     var p=clamp(.28+rel()*.07+homeDivFactor()*.05-HM(.08,0),.1,.85);
      judge('SELECTION',Math.random()<p,'合格','不合格',function(){enterElem('jsch',true);},function(){
       choose({kick:'AGE 6',title:'セレクション不合格…',sub:'今回は縁がありませんでした。どこでプレーしますか？',
        opts:[{t:'地元の少年団',fn:function(){enterElem('shonen');}},{t:'街クラブ',fn:function(){enterElem('machi');}}]});
@@ -1417,7 +1433,7 @@ function payScale(c){
 }
 function salaryFor(c,o,age){
  o=o==null?ovr():o;age=age==null?G.age:age;
- var v=clubPay(c)*.12*Math.exp((o-70)/8)*(1+G.fame/300);
+ var v=clubPay(c)*.12*Math.exp((o-70)/8)*(1+G.fame/300)*HM(.8,1);
  if(age>=33)v*=.75;
  var floor={J:.03,EU:.25,AS:.2,JFL:.02}[c.kind]||.02;
  if(c.kind==='J'){var f=findJ(c.name);floor=f&&f.div===1?.07:f&&f.div===2?.05:.03;}
@@ -1465,7 +1481,7 @@ function entryOffers(age){
  var o=ovr(),r=rel(),cands=[];
  allJ().forEach(function(c){
   var core=coreOf(c.star);
-  var s=o-(core-(age===22?8:10))+G.fame*.06+gauss()*2.2;
+  var s=o-(core-(age===22?HM(6,8):HM(8,10)))+G.fame*.06+gauss()*2.2;
   if(G.path.hs==='youth'&&c.name===G.home&&age===18)s+=5;
   if(s>0)cands.push({c:c,s:s});
  });
@@ -1733,7 +1749,7 @@ function myMatch(oppName,oppStar,home,comp,cup){
   if(st==='start'){S.trust=clamp(S.trust+(rating-6.45)*.5,-4,4);if(ga===0)S.clean++;}
   if(rating>=8)S.motm++;
   // ケガ
-  if(Math.random()<(st==='start'?.009:.004)*(G.age>=31?1.5:1)*(S.riskUp||1)*(G.egg?G.egg.inj:1)*(1+.08*(G.injN||0))){
+  if(Math.random()<(st==='start'?.009:.004)*(G.age>=31?1.5:1)*(S.riskUp||1)*(G.egg?G.egg.inj:1)*HM(1.5,1)*(1+.08*(G.injN||0))){
    S.pendingInj=true;
   }
  }else if(st==='out'){S.trust=clamp(S.trust+.05,-4,4);}
@@ -1937,6 +1953,7 @@ function finishSeason(){
   if(nn!=null&&nn!==G.num){rec.newNum=nn;var yy=G.year;G.year++;setNum(nn,G.club.name);G.year=yy;}
  }
  rec.num=G.num;rec.startRate=S.starts/Math.max(1,S.rounds);
+ rec.lb=tryLimitBreak();
  rec.awaken=tryAwaken(G.age<=33?.025+Math.max(0,(avg||6)-6.7)*.1+(G.age>=26&&G.age<=31?.015:0):0);
  growYear(env,play);
  G.age++;G.year++;
@@ -2011,6 +2028,7 @@ function showResult(rec,prev){
  rec.awards.forEach(function(a){bd+='<i>🏅 '+esc(a)+'</i>';});
  if(rec.firstCap)bd+='<i class="s">🇯🇵 日本代表 初選出</i>';
  if(rec.intl)bd+='<i class="s">'+rec.intl.t+' '+rec.intl.res+'</i>';
+ if(rec.lb)bd+='<i class="lbt">⚡ 限界突破：'+ABJ[rec.lb.k]+' '+rec.lb.from+'→'+rec.lb.to+'</i>';
  if(rec.awaken&&rec.awaken.n)bd+='<i>✨ 才能開花：'+esc(rec.awaken.n)+'</i>';
  if(rec.newNum!=null)bd+='<i>👕 新背番号 '+rec.newNum+'</i>';
  if(rec.note)bd+='<i class="n">'+esc(rec.note)+'</i>';
@@ -2062,6 +2080,7 @@ function showResult(rec,prev){
   if(rec.firstCap)seq.push({replace:true,html:K('SAMURAI BLUE')+'<div class="big2">🇯🇵 日本代表に初選出！</div>',flash:true,confetti:true,wait:1200});
   if(rec.intl)seq.push({replace:true,html:K(rec.year+' '+(rec.intl.t==='W杯'?'WORLD CUP':'OLYMPICS'))+'<div class="big2">'+rec.intl.t+' '+rec.intl.res+'</div>'+SM(rec.intl.games+'試合 '+rec.intl.g+'得点'),confetti:/優勝|メダル|ベスト4/.test(rec.intl.res),wait:1200});
   if(rec.newNum!=null)seq.push({replace:true,html:K('NEW NUMBER')+'<div class="huge os" style="font-size:96px">'+rec.newNum+'</div>'+SM(rec.newNum===10?'エースナンバー「10」を託された！':(rec.newNum===ACE[G.pos]?'エースナンバーを継承！':'背番号が変わった')),flash:rec.newNum<=11?'gold':true,confetti:rec.newNum<=11,wait:1100});
+  if(rec.lb)seq=seq.concat(lbSeq(rec.lb));
   if(rec.awaken&&rec.awaken.n)seq=seq.concat(awakenSeq(rec.awaken));
   if(seq.length)fx(seq,null);
  }
@@ -2234,7 +2253,7 @@ function hofAdd(){
  var t=careerTotals(),sc=legendScore(),rk=rankOf(sc);
  var cnt={},ord=[];G.titles.forEach(function(tt){if(!cnt[tt.t]){cnt[tt.t]=0;ord.push(tt.t);}cnt[tt.t]++;});
  var clubs=[];G.seasons.forEach(function(s){if(clubs[clubs.length-1]!==s.club)clubs.push(s.club);});
- var r={id:Date.now(),n:G.name,pos:mainPos(),rk:rk[0],sc:sc,apps:t.apps,g:t.goals,a:t.assists,earn:Math.round((G.earn||0)*100)/100,
+ var r={id:Date.now(),hard:G.hard?1:0,n:G.name,pos:mainPos(),rk:rk[0],sc:sc,apps:t.apps,g:t.goals,a:t.assists,earn:Math.round((G.earn||0)*100)/100,
   t:G.titles.length,caps:G.caps,peak:G.peak,num:G.num!=null?bestNum():null,y:(G.proStart||G.year)+'-'+(G.year-1),pref:G.pref,
   tl:ord.slice(0,5).map(function(n){return n+(cnt[n]>1?'×'+cnt[n]:'');}),cl:clubs.slice(0,8)};
  var a=hofLoad();a.push(r);a.sort(function(x,y){return y.sc-x.sc;});a=a.slice(0,100);
@@ -2249,7 +2268,7 @@ function showHof(){
  a.sort(function(x,y){return (y[hofKey]||0)-(x[hofKey]||0);});
  var h='<tr><th>#</th><th class="l">選手</th><th>ランク</th><th>試合</th><th>得点</th><th>年俸計</th></tr>';
  a.forEach(function(r,i){
-  h+='<tr class="hr" data-i="'+i+'"><td>'+(i+1)+'</td><td class="l">'+esc(r.n)+(r.num!=null?' <small style="color:var(--amber)">#'+r.num+'</small>':'')+'<br><small style="color:var(--dim)">'+r.pos+'・'+esc(r.pref)+'・'+r.y+'</small></td><td class="os" style="color:var(--amber)">'+r.rk+'</td><td>'+r.apps+'</td><td>'+r.g+'</td><td>'+yenS(r.earn)+'</td></tr>';
+  h+='<tr class="hr" data-i="'+i+'"><td>'+(i+1)+'</td><td class="l">'+(r.hard?'<span class="hardb">HARD</span>':'')+esc(r.n)+(r.num!=null?' <small style="color:var(--amber)">#'+r.num+'</small>':'')+'<br><small style="color:var(--dim)">'+r.pos+'・'+esc(r.pref)+'・'+r.y+'</small></td><td class="os" style="color:var(--amber)">'+r.rk+'</td><td>'+r.apps+'</td><td>'+r.g+'</td><td>'+yenS(r.earn)+'</td></tr>';
   h+='<tr class="hd" data-i="'+i+'" style="display:none"><td></td><td class="l" colspan="5" style="font-size:12px;color:var(--dim);white-space:normal">'
    +'アシスト '+r.a+'・代表 '+r.caps+'試合・最高OVR '+r.peak+'<br>'+(r.tl.length?'🏆 '+r.tl.map(esc).join('　'):'タイトルなし')+'<br>'+r.cl.map(esc).join(' → ')+'</td></tr>';
  });
@@ -2348,10 +2367,11 @@ function shareText(t,rk){
  var best=G.titles.map(function(x){return x.t;});
  var uniq=[];best.forEach(function(b){if(uniq.indexOf(b)<0)uniq.push(b);});
  var clubs=[];G.seasons.forEach(function(s){if(clubs.indexOf(s.club)<0)clubs.push(s.club);});
- var s='【Football Legend Road】\n'+G.name+'（'+mainPos()+'）のサッカー人生\n';
+ var s='【Football Legend Road'+(G.hard?'／HARD':'')+'】\n'+G.name+'（'+mainPos()+'）のサッカー人生\n';
  s+='通算'+t.apps+'試合'+t.goals+'得点'+(G.caps?'　代表'+G.caps+'試合':'')+'\n生涯年俸 '+yen(G.earn||0)+(G.maxFee?'　最高移籍金 '+yen(G.maxFee):'')+'\n';
  if(uniq.length)s+='🏆 '+uniq.slice(0,3).join('・')+(uniq.length>3?' ほか':'')+'\n';
  s+='経歴：'+clubs.slice(0,4).join('→')+(clubs.length>4?'→…':'')+'\n';
+ if(G.hard&&G.peak>99)s+='⚡ 限界突破 最高OVR '+G.peak+'\n';
  s+='ランク '+rk[0]+'「'+rk[1]+'」\n#FootballLegendRoad\n'+SITE+'\n';
  return s;
 }
@@ -2392,7 +2412,7 @@ function drawCard(t,rk){
    if(lines.length>maxL){lines=lines.slice(0,maxL);lines[maxL-1]=fit(lines[maxL-1]+' …',maxW);}
    return lines.map(function(l){return fit(l,maxW);});
   }
-  sp('4px');x.font='500 20px Oswald, sans-serif';x.fillStyle='#FFC21A';x.fillText('FOOTBALL LEGEND ROAD — CAREER',60,68);sp('0px');
+  sp('4px');x.font='500 20px Oswald, sans-serif';x.fillStyle='#FFC21A';x.fillText('FOOTBALL LEGEND ROAD — CAREER',60,68);if(G.hard){var hw=x.measureText('FOOTBALL LEGEND ROAD — CAREER').width;x.font='700 18px Oswald, sans-serif';var bw=x.measureText('HARD').width+22;x.fillStyle='#D0412C';x.fillRect(60+hw+14,48,bw,28);x.fillStyle='#F2F5EE';x.fillText('HARD',60+hw+25,69);}sp('0px');
   var fs=76;x.font='900 '+fs+'px "Zen Kaku Gothic New", sans-serif';
   while(x.measureText(G.name).width>TW&&fs>44){fs-=2;x.font='900 '+fs+'px "Zen Kaku Gothic New", sans-serif';}
   x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=20;x.shadowOffsetY=4;x.fillStyle='#F2F5EE';x.fillText(G.name,56,152);x.restore();
@@ -2435,17 +2455,22 @@ function drawCard(t,rk){
   sp('3px');x.font='500 16px Oswald, sans-serif';x.fillStyle='#FFC21A';x.fillText('PEAK'+(G.peakAge?' — '+G.peakAge+'歳':''),PX+18,PY+28);sp('0px');
   x.textAlign='right';x.font='700 30px Oswald, sans-serif';x.fillStyle='#F2F5EE';x.fillText('OVR '+G.peak,PX+PW-16,PY+32);x.textAlign='left';
   (function(){
-   var n=8,cx=PX+PW/2,cy=PY+178,R=86,ang=function(k){return -Math.PI/2+k*2*Math.PI/n;};
+   var n=8,cx=PX+PW/2,cy=PY+188,R=82,ang=function(k){return -Math.PI/2+k*2*Math.PI/n;};
    x.strokeStyle='rgba(242,245,238,.22)';x.lineWidth=1.2;
    for(var ring=1;ring<=4;ring++){x.beginPath();for(var i=0;i<=n;i++){var a=ang(i%n),r=R*ring/4;if(i)x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);else x.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}x.stroke();}
    for(var j=0;j<n;j++){x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(ang(j))*R,cy+Math.sin(ang(j))*R);x.stroke();}
    x.beginPath();
-   AB.forEach(function(k,i){var r2=R*clamp((pab[k]-30)/69,.05,1),px=cx+Math.cos(ang(i))*r2,py=cy+Math.sin(ang(i))*r2;if(i)x.lineTo(px,py);else x.moveTo(px,py);});
+   var rr=function(v){return v>99?R*Math.min(1.4,1+(v-99)*.032):R*clamp((v-30)/69,.05,1);};
+   var anyOver=AB.some(function(k){return pab[k]>99;});
+   if(anyOver){x.save();x.setLineDash([3,4]);x.strokeStyle='rgba(255,194,26,.75)';x.lineWidth=1.5;x.beginPath();for(var q=0;q<=n;q++){var aq=ang(q%n);if(q)x.lineTo(cx+Math.cos(aq)*R,cy+Math.sin(aq)*R);else x.moveTo(cx+Math.cos(aq)*R,cy+Math.sin(aq)*R);}x.stroke();x.restore();}
+   x.beginPath();
+   AB.forEach(function(k,i){var r2=rr(pab[k]),px=cx+Math.cos(ang(i))*r2,py=cy+Math.sin(ang(i))*r2;if(i)x.lineTo(px,py);else x.moveTo(px,py);});
    x.closePath();x.fillStyle='rgba(255,194,26,.42)';x.fill();x.strokeStyle='#FFC21A';x.lineWidth=2.5;x.stroke();
+   AB.forEach(function(k,i){if(pab[k]>99){var r2=rr(pab[k]),px=cx+Math.cos(ang(i))*r2,py=cy+Math.sin(ang(i))*r2;x.save();x.shadowColor='#FFC21A';x.shadowBlur=16;x.fillStyle='#FFF3B0';x.beginPath();x.arc(px,py,6,0,Math.PI*2);x.fill();x.restore();}});
    x.textAlign='center';x.textBaseline='middle';
-   AB.forEach(function(k,i){var a=ang(i),lx=cx+Math.cos(a)*(R+40),ly=cy+Math.sin(a)*(R+24);
+   AB.forEach(function(k,i){var a=ang(i),ex=pab[k]>99?rr(pab[k])-R:0,lx=cx+Math.cos(a)*(R+40+ex),ly=cy+Math.sin(a)*(R+24+ex);
     x.fillStyle='rgba(242,245,238,.9)';x.font='700 13px "Zen Kaku Gothic New", sans-serif';x.fillText(k==='POS'?'ポジション':ABJ[k],lx,ly-9);
-    x.fillStyle='#FFC21A';x.font='700 17px Oswald, sans-serif';x.fillText(String(Math.round(pab[k])),lx,ly+9);});
+    x.fillStyle=pab[k]>99?'#FFF3B0':'#FFC21A';x.font='700 '+(pab[k]>99?19:17)+'px Oswald, sans-serif';x.fillText(String(Math.round(pab[k])),lx,ly+9);});
    x.textAlign='left';x.textBaseline='alphabetic';
   })();
   x.textAlign='right';sp('3px');x.font='700 16px Oswald, sans-serif';x.fillStyle='rgba(242,245,238,.8)';x.fillText('#FootballLegendRoad',1172,40);sp('0px');x.textAlign='left';
@@ -2481,10 +2506,16 @@ function initBirth(){
  show('s-birth');
 }
 $('btn-rname').onclick=function(){$('i-name').value=randName();};
+var HARDSEL=false;
 $('btn-new').onclick=function(){
  var sv=loadSave();
  if(sv&&!sv.retired&&!confirmOverwrite())return;
- initBirth();
+ HARDSEL=false;$('b-hard').style.display='none';initBirth();
+};
+$('btn-hard').onclick=function(){
+ var sv=loadSave();
+ if(sv&&!sv.retired){var b=$('btn-hard');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='今のセーブを消してHARDで始める';return;}}
+ HARDSEL=true;$('b-hard').style.display='';initBirth();
 };
 function confirmOverwrite(){
  // ダイアログは使わず、ボタンを2段階にする
@@ -2496,7 +2527,7 @@ function confirmOverwrite(){
 $('btn-born').onclick=function(){
  var nm=($('i-name').value||'').trim()||randName();
  var pi=parseInt($('i-pref').value,10);if(pi<0)pi=rnd(PREFS.length);
- newGame(nm.slice(0,14),pi);
+ newGame(nm.slice(0,14),pi,HARDSEL);
  save('birthcard');
  birthShow();
 };
@@ -2528,10 +2559,27 @@ function tryAwaken(p){
  if((G.awakenN||0)>=2||G.traits.length>=5)return null;
  if(Math.random()>=p)return null;
  var t=drawTrait(RW_AWAKE,G.traits);
- for(var k in t.ab){G.pot[k]=clamp(G.pot[k]+t.ab[k],30,99);G.ab[k]=clamp(G.ab[k]+t.ab[k]*.6,1,99);}
+ for(var k in t.ab){G.pot[k]=clamp(G.pot[k]+t.ab[k],30,CAP());G.ab[k]=clamp(G.ab[k]+t.ab[k]*.6,1,CAP());}
  G.traits.push(t.n);G.trR=G.trR||{};G.trR[t.n]=t.r;G.awakenN=(G.awakenN||0)+1;
  G.youth.push({age:G.age,t:'才能開花：'+t.n});
  return t;
+}
+/* 限界突破（ハード限定） */
+function tryLimitBreak(){
+ if(!G.hard||G.age<19||G.age>32)return null;
+ var c=AB.filter(function(k){return G.ab[k]>=92;});
+ if(!c.length||Math.random()>=Math.max(.12,.3-(G.lbN||0)*.04))return null;
+ var k=pick(c),from=Math.round(G.ab[k]),up=4+rnd(5);
+ G.pot[k]=Math.min(CAP(),Math.max(G.pot[k],G.ab[k])+up+2);G.ab[k]=Math.min(CAP(),G.ab[k]+up);
+ G.lbN=(G.lbN||0)+1;var to=Math.round(G.ab[k]);
+ G.youth.push({age:G.age,t:'限界突破：'+ABJ[k]+' '+from+'→'+to});
+ return {k:k,from:from,to:to};
+}
+function lbSeq(l){
+ return [{replace:true,html:K('LIMIT BREAK — '+G.age+'歳'),wait:500},
+  {html:'<div class="huge lbh">限界突破！</div>',flash:'gold',confetti:true,wait:900},
+  {html:'<div class="big2">'+ABJ[l.k]+'　<span class="os">'+l.from+' → <b style="color:var(--amber)">'+l.to+'</b></span></div>',wait:700},
+  {html:SM('99の壁の、その先へ。'),wait:600}];
 }
 function awakenSeq(t){
  return [{replace:true,html:K('AWAKENING — '+G.age+'歳'),wait:500},
@@ -2582,7 +2630,7 @@ function resume(sv){
   $('btn-new').classList.add('ghost');
  }
  $('btn-reset').onclick=function(e){e.preventDefault();clearSave();location.reload();};
- if(hofLoad().length)$('btn-hof').style.display='';
+ if(hofLoad().length){$('btn-hof').style.display='';$('btn-hard').style.display='';$('t-hardsub').style.display='';}
 })();
 // テスト用フック
 window.__FLR={get G(){return G;},get S(){return S;}};
