@@ -461,7 +461,8 @@ var LGN={'イングランド':'プレミアリーグ','ドイツ':'ブンデス�
 var CUPN={'イングランド':'FAカップ','ドイツ':'DFBポカール','スペイン':'コパ・デル・レイ','イタリア':'コッパ・イタリア','フランス':'クープ・ドゥ・フランス'};
 var BIG5={'イングランド':1,'ドイツ':1,'スペイン':1,'イタリア':1,'フランス':1};
 function lgParam(country){
- if(BIG5[country])return {m:3.75,sd:.55,n:country==='ドイツ'?18:20};
+ if(BIG5[country])return {m:3.75,sd:.55,n:country==='ドイツ'||country==='フランス'?18:20};
+ if(country==='ベルギー')return {m:2.8,sd:.5,n:16};
  if(country==='サウジアラビア')return {m:3.1,sd:.5,n:18};
  if(country==='UAE')return {m:2.6,sd:.45,n:14};
  if(country==='タイ')return {m:2.1,sd:.45,n:16};
@@ -1585,6 +1586,8 @@ function startSeason(){
   var lp=lgParam(G.club.country);
   S.lp=lp;
   var names=shadowNames(G.club.country,lp.n-1);
+  if((names.length+1)%2)names.pop();
+  lp.n=names.length+1;
   S.teams=[{name:G.club.name,star:G.club.star,p:0,w:0,d:0,l:0,gf:0,ga:0}];
   var ex=(LGEXTRA[G.club.country]||'').split(',');
   for(var i=0;i<lp.n-1;i++){
@@ -1636,7 +1639,7 @@ function shadowNames(country,n){
  if(LGEXTRA[country])pool=pool.concat(LGEXTRA[country].split(','));
  pool=shuffle(pool.filter(function(x){return x!==G.club.name;}));
  var out=[];
- for(var i=0;i<n;i++)out.push(pool[i]||('リーグのクラブ'+String.fromCharCode(65+i)));
+ for(var i=0;i<n&&i<pool.length;i++)out.push(pool[i]);
  return out;
 }
 function buildCups(){
