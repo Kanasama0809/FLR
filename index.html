@@ -1919,10 +1919,11 @@ function seasonEvent(){
 /* ============ シーズン終了 ============ */
 function divName(d){return 'J'+d;}
 function finishSeason(){
- if(S.inj>8)G.injCarry=S.inj-8;
  if(S.finished)return;S.finished=true;
+ if(S.inj>8)G.injCarry=S.inj-8;
  var o0=ovr(),core=clubCore(),k=G.club.kind;
- var rec={year:G.year,age:G.age,club:G.club.name,clabel:clubLabel(),kind:k,lg:lgName(),pos:G.pos,
+ var LG0=lgName(),DV0=clubDiv();
+ var rec={year:G.year,age:G.age,club:G.club.name,clabel:clubLabel(),kind:k,lg:LG0,pos:G.pos,
   apps:S.apps,starts:S.starts,goals:S.goals,assists:S.assists,lgGoals:S.lgGoals,
   rating:S.rn?Math.round(S.rsum/S.rn*100)/100:0,titles:[],awards:[],caps:0,cgoals:0,intl:null};
  var rank,n,note='';
@@ -1941,7 +1942,7 @@ function finishSeason(){
   rank=tb2.indexOf(S.me)+1;n=tb2.length;
   rec.table=tb2.map(function(t){return {n:t.name,p:t.p,w:t.w,d:t.d,l:t.l,gd:t.gf-t.ga};});
   rec.tt=k==='EU'&&BIG5[G.club.country]?'big':k==='JFL'?'jfl':'other';
-  if(rank===1)S.titles.unshift(lgName()+'優勝');
+  if(rank===1)S.titles.unshift(LG0+'優勝');
   if(k==='EU'){
    var big=BIG5[G.club.country];
    G.clQual[G.club.name]=big?rank<=4:rank<=2;
@@ -1949,20 +1950,20 @@ function finishSeason(){
   if(k==='JFL'&&rank<=2){note='JFL上位でJ3昇格の資格を得たが…クラブの条件が整わなかった';}
  }
  rec.rank=rank;rec.n=n;rec.note=note;
- rec.ranktxt=lgName()+' '+rank+'位';
+ rec.ranktxt=LG0+' '+rank+'位';
  for(var c in S.cups){if(S.cups[c].res)rec.ranktxt+='／'+c+' '+S.cups[c].res;}
  rec.cups=JSON.parse(JSON.stringify(S.cups));
  rec.titles=S.titles.slice();
  // 個人賞
  var avg=rec.rating,lgApps=S.apps;
- var lvl=k==='J'?(4-clubDiv()):k==='EU'?(BIG5[G.club.country]?5:3):1;
+ var lvl=k==='J'?(4-DV0):k==='EU'?(BIG5[G.club.country]?5:3):1;
  var topG=Math.round((k==='EU'&&BIG5[G.club.country]?21:k==='J'&&S.div===1?18:17)+gauss()*3);
- if(S.lgGoals>=topG&&S.lgGoals>=10)rec.awards.push(lgName()+'得点王');
+ if(S.lgGoals>=topG&&S.lgGoals>=10)rec.awards.push(LG0+'得点王');
  var topA=Math.round(11+gauss()*2);
- if(S.lgAssists>=topA&&S.lgAssists>=8)rec.awards.push(lgName()+'アシスト王');
+ if(S.lgAssists>=topA&&S.lgAssists>=8)rec.awards.push(LG0+'アシスト王');
  var b11=avg>=6.95&&S.starts>=n*1.2&&(rank<=Math.ceil(n*.4)||avg>=7.25);
- if(b11)rec.awards.push(lgName()+'ベストイレブン');
- if(b11&&(rank===1&&avg>=7.1||avg>=7.55)&&Math.random()<.7)rec.awards.push(lgName()+(k==='J'?'年間MVP':'年間最優秀選手'));
+ if(b11)rec.awards.push(LG0+'ベストイレブン');
+ if(b11&&(rank===1&&avg>=7.1||avg>=7.55)&&Math.random()<.7)rec.awards.push(LG0+(k==='J'?'年間MVP':'年間最優秀選手'));
  if(G.age<=21&&S.starts>=n*.8&&avg>=6.7&&(k==='J'&&S.div===1||k==='EU'))rec.awards.push(k==='J'?'ベストヤングプレーヤー賞':'年間最優秀若手選手');
  // 代表
  var startRate=S.rn?S.starts/(S.rounds):0;
@@ -1984,7 +1985,7 @@ function finishSeason(){
  rec.titles.forEach(function(t){G.titles.push({year:G.year,t:t,club:G.club.name});});
  // 成長
  var play=clamp(.85+.3*clamp(S.starts/Math.max(1,S.rounds*.9),0,1),.85,1.15);
- var env=k==='EU'?{S:1.12,A:1.1,B:1.08,C:1.06}[G.club.tier]:k==='J'?[0,1.06,1.03,1.0][clubDiv()||S.div||3]:k==='AS'?.97:.95;
+ var env=k==='EU'?{S:1.12,A:1.1,B:1.08,C:1.06}[G.club.tier]:k==='J'?[0,1.06,1.03,1.0][DV0||S.div||3]:k==='AS'?.97:.95;
  G.fame=clamp(G.fame*.9+(avg-6.3)*6*play+(rec.awards.length*5)+(rec.caps?4:0)+(rec.titles.length*3)+(k==='EU'?3:0),0,100);
  G.lastRating=avg||6.0;
  var ctc=contract();rec.sal=ctc.sal;G.earn=(G.earn||0)+ctc.sal;ctc.years=Math.max(0,ctc.years-1);
