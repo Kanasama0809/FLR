@@ -802,7 +802,7 @@ function newGame(name,prefIdx,hard){
  G.traits=tr.map(function(t){return t.n;});G.trR={};tr.forEach(function(t){G.trR[t.n]=t.r;});
  G.localTrait=t3.loc?t3.n:null;G.awakenN=0;
  G.newTr=G.traits.filter(function(n){return trR(n)!=='UR'&&dexAdd(n);});
- if(egg){var dU=dexLoad();dU.u=dU.u||{};if(!dU.u[egg.n[0]]){dU.u[egg.n[0]]=1;G.newUR=1;}dexSave(dU);}
+ if(egg)G.eggN=egg.n[0];
  if(egg){
   G.egg={pos:egg.pos||null,maxAge:egg.maxAge||0,decline:egg.decline||1,inj:egg.inj||1,msg:egg.msg||'……どこかで聞いたことのある名前だ。',early:egg.early||0};
   if(egg.fame)G.fame=egg.fame;
@@ -2503,7 +2503,9 @@ function hofAdd(){
  var cnt={},ord=[];G.titles.forEach(function(tt){if(!cnt[tt.t]){cnt[tt.t]=0;ord.push(tt.t);}cnt[tt.t]++;});
  var clubs=[];G.seasons.forEach(function(s){if(clubs[clubs.length-1]!==s.club)clubs.push(s.club);});
  var tts=careerTitles();
- var dx=dexLoad();tts.forEach(function(t){dx.ti[t.n]=(dx.ti[t.n]||0)+1;});dexSave(dx);
+ var dx=dexLoad();tts.forEach(function(t){dx.ti[t.n]=(dx.ti[t.n]||0)+1;});
+ if(G.eggN&&!dx.u[G.eggN]){dx.u[G.eggN]=1;G.newUR=G.eggN;}
+ dexSave(dx);
  var r={id:Date.now(),ttl:tts.length?tts[0].n:'',ttr:tts.length?tts[0].r:'',hard:G.hard?1:0,n:G.name,pos:mainPos(),rk:rk[0],sc:sc,apps:t.apps,g:t.goals,a:t.assists,earn:Math.round((G.earn||0)*100)/100,
   t:G.titles.length,caps:G.caps,peak:G.peak,num:G.num!=null?bestNum():null,y:(G.proStart||G.year)+'-'+(G.year-1),pref:G.pref,
   tl:ord.slice(0,5).map(function(n){return n+(cnt[n]>1?'×'+cnt[n]:'');}),cl:clubs.slice(0,8)};
@@ -2552,7 +2554,7 @@ function showDex(){
  }else if(DXTAB==='u'){
   var mi=-1;EGGS.forEach(function(e,i){if(e.n[0]==='メッシ')mi=i;});
   var gu=EGGS.filter(function(e){return d.u[e.n[0]];}).length;
-  h+='<p class="sub">名前を入れて生まれると出会える、伝説の選手たち（'+gu+' / '+EGGS.length+'）。<br>ヒントを頼りに、名前を探してみよう。</p><div class="zg">';
+  h+='<p class="sub">名前を入れて生まれ、引退まで走りきると記録される伝説の選手たち（'+gu+' / '+EGGS.length+'）。<br>ヒントを頼りに、名前を探してみよう。</p><div class="zg">';
   EGGS.forEach(function(e,i){var k=d.u[e.n[0]],dev=e.n[0]==='かなさま';
    var hint=dev?'？？？':(i<mi?'日本':'海外')+'・'+(e.pos||'？')+'<br>「'+e.tr[0].charAt(0)+'…」';
    h+=k?'<div class="zc rUR"><b>'+esc(e.n[0])+'</b><i style="font:700 10px/1.4 \'Zen Kaku Gothic New\',sans-serif;opacity:.75;word-break:keep-all">'+e.tr.map(esc).join('<br>')+'</i></div>':'<div class="zc lock"><b style="font-size:11px;line-height:1.45">'+hint+'</b><i>UR</i></div>';});
@@ -2633,6 +2635,7 @@ function showEnd(){
  $('en-rank').innerHTML='<img class="hp" alt="" src="'+faceFile()+'"><div class="rkin"><div class="kicker" style="margin:0">LEGEND RANK</div><div class="rk">'+rk[0]+'</div><div class="rt">'+rk[1]+'</div></div>';
  var tts=careerTitles();
  if(tts.length)$('en-rank').insertAdjacentHTML('afterend','<div class="ttlbox"><div class="kicker" style="margin:0">TITLE</div><div class="mt"><span class="tr r'+tts[0].r+'">'+tts[0].r+'</span><b>'+esc(tts[0].n)+'</b></div><small>'+esc(tts[0].c)+'</small>'+(tts.length>1?'<div class="chips">'+tts.slice(1).map(function(t){return '<span class="tc r'+t.r+'">'+esc(t.n)+'</span>';}).join('')+'</div>':'')+'</div>');
+ if(G.newUR)$('en-rank').insertAdjacentHTML('afterend','<div class="achbox" style="border-color:#FF9AE0;background:rgba(255,154,224,.12)">📖 UR図鑑に<b>'+esc(G.newUR)+'</b>を記録しました</div>');
  if(G.newAch&&G.newAch.length)$('en-rank').insertAdjacentHTML('afterend','<div class="achbox">📖 図鑑の実績を達成：<b>'+G.newAch.map(esc).join('、')+'</b></div>');
  if(G.license)$('en-verdict').insertAdjacentHTML('beforeend','<p class="sub" style="margin-top:4px">引退後は、指導者の道へ。</p>');
  var hp=$('en-rank').querySelector('.hp');hp.onerror=function(){hp.onerror=null;hp.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(faceOf(null,400));};
