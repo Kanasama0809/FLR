@@ -133,9 +133,9 @@ p{margin:0 0 .8em;}
 .rN{background:#C7CED8}.rR{background:#8FD3FF}.rSR{background:#C9A6FF}.rSSR{background:#FFC21A}.rUR{background:#FF9AE0}
 .zprog{display:flex;align-items:baseline;gap:4px;margin:8px 0 4px;flex-wrap:wrap}.zprog b{font:700 30px Oswald,sans-serif;color:var(--amber)}.zprog span{color:var(--dim)}
 .pb{flex-basis:100%;height:8px;background:rgba(242,245,238,.12);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--amber)}
-.ztabs{display:flex;gap:5px;margin:10px 0}.ztabs button{flex:1;padding:8px 2px;border:1px solid rgba(242,245,238,.25);background:none;color:var(--chalk);font:700 13px "Zen Kaku Gothic New",sans-serif;border-radius:4px}.ztabs button.on{background:var(--chalk);color:var(--ink)}
+.ztabs{display:flex;gap:5px;margin:10px 0}.ztabs button{flex:1;padding:8px 0;font-size:12px!important;border:1px solid rgba(242,245,238,.25);background:none;color:var(--chalk);font:700 13px "Zen Kaku Gothic New",sans-serif;border-radius:4px}.ztabs button.on{background:var(--chalk);color:var(--ink)}
 .zf{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;font:700 12px Oswald,sans-serif}.zf span{padding:2px 8px;border-radius:3px;color:var(--ink)}
-.zg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.zg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .zc{border-radius:6px;padding:9px 4px;text-align:center;min-height:60px;display:flex;flex-direction:column;justify-content:center;color:var(--ink)}
 .zc b{font-size:12.5px;font-weight:900;line-height:1.3;word-break:keep-all}.zc i{font:700 11px Oswald,sans-serif;font-style:normal;opacity:.7}
 .zc.lock{background:rgba(242,245,238,.06);color:rgba(242,245,238,.35);border:1px dashed rgba(242,245,238,.2)}
@@ -350,7 +350,7 @@ details.fold[open] summary::after{content:"－";}
     <div class="kicker">COLLECTION</div>
     <h2>図鑑</h2>
     <div class="zprog"><b id="dx-c"></b><span id="dx-t"></span><div class="pb"><i id="dx-pb"></i></div></div>
-    <div class="ztabs" id="dx-tabs"><button class="on" data-z="t">素質</button><button data-z="m">地元マップ</button><button data-z="ti">称号</button><button data-z="a">実績</button></div>
+    <div class="ztabs" id="dx-tabs"><button class="on" data-z="t">素質</button><button data-z="m">地元マップ</button><button data-z="u">UR</button><button data-z="ti">称号</button><button data-z="a">実績</button></div>
     <div id="dx-body"></div>
     <button class="btn ghost" id="btn-dexback" style="margin-top:16px">タイトルへ</button>
   </div>
@@ -562,7 +562,7 @@ function fA(a){return a>=26?1:(AGEF[a]||.27);}
 
 /* ============ 図鑑 ============ */
 var DEXKEY='flr_dex_v1';
-function dexLoad(){try{var d=JSON.parse(localStorage.getItem(DEXKEY)||'{}');d.t=d.t||{};d.l=d.l||{};d.ti=d.ti||{};d.ach=d.ach||{};return d;}catch(e){return {t:{},l:{},ti:{},ach:{}};}}
+function dexLoad(){try{var d=JSON.parse(localStorage.getItem(DEXKEY)||'{}');d.t=d.t||{};d.l=d.l||{};d.ti=d.ti||{};d.ach=d.ach||{};d.u=d.u||{};return d;}catch(e){return {t:{},l:{},ti:{},ach:{},u:{}};}}
 function dexSave(d){try{localStorage.setItem(DEXKEY,JSON.stringify(d));}catch(e){}}
 function isLocalName(n){for(var p in LOCALT)for(var i=0;i<LOCALT[p].length;i++)if(LOCALT[p][i][0]===n)return p;return null;}
 function isGenName(n){return TRAITS.some(function(t){return t.n===n;});}
@@ -690,6 +690,11 @@ var EGGS=[
  {n:['堂安律'],pos:'WG',P:87,foot:'左足',tr:['左足のカットイン'],ab:{ATK:6,DRI:5}},
  {n:['上田綺世'],pos:'CF',P:87,tr:['生粋のストライカー'],ab:{ATK:9}},
  {n:['奥寺康彦'],pos:'SB',P:88,tr:['東洋のコンピューター'],ab:{JDG:6,STA:5}},
+ {n:['大久保嘉人','嘉人'],pos:'CF',P:88,tr:['3年連続得点王','負けん気'],ab:{ATK:10,PHY:3},msg:'気に入らないことがあると、誰よりも大きな声で泣いた。'},
+ {n:['中村憲剛','憲剛'],pos:'CM',P:88,tr:['一本のスルーパス','ワンクラブの象徴'],ab:{JDG:10,POS:4},decline:.6,msg:'大器晩成。そんな言葉が似合う、穏やかな顔だ。'},
+ {n:['松木玖生','玖生'],pos:'CM',P:89,foot:'左足',tr:['高校3冠','肉体派レフティー'],ab:{PHY:8,JDG:4},early:1.08,msg:'泣き声が、やけに力強かった。'},
+ {n:['姫野誠','姫野まこと','ひめのまこと'],pos:'WG',P:88,tr:['昇格を呼ぶ一撃','仕掛けの鬼'],ab:{DRI:9,ATK:3},early:1.1,msg:'生まれてすぐ、何かを仕掛けたそうにしていた。'},
+ {n:['前田大然','大然'],pos:'CF',P:86,tr:['無限プレス','快足'],ab:{SPD:10,STA:6},msg:'ハイハイで、病室の端から端まで一瞬で往復した。'},
  {n:['メッシ','リオネルメッシ'],pos:'WG',P:98,foot:'左足',tr:['神の左足','小さな魔法使い'],ab:{DRI:14,ATK:8},msg:'……生まれる国を、間違えたのかもしれない。'},
  {n:['クリスティアーノロナウド','Cロナウド','CR7'],pos:'CF',P:97,tr:['ストイック','驚異の跳躍'],ab:{ATK:10,PHY:6},decline:.6,msg:'生まれた瞬間から、腹筋が割れていた。'},
  {n:['ネイマール'],pos:'WG',P:95,tr:['ジンガ'],ab:{DRI:12},inj:1.6},
@@ -699,6 +704,12 @@ var EGGS=[
  {n:['ロナウジーニョ'],pos:'OM',P:96,tr:['笑顔のファンタジスタ'],ab:{DRI:14},decline:1.4},
  {n:['エムバペ','ムバッペ','エンバペ'],pos:'CF',P:97,tr:['怪物的スピード'],ab:{SPD:14}},
  {n:['ハーランド','ホーランド'],pos:'CF',P:97,tr:['ゴールマシン'],ab:{ATK:12,PHY:8}},
+ {n:['ロナウド','ロナウドナザーリオ','フェノメノ'],pos:'CF',P:98,tr:['フェノメノ','怪物ドリブル'],ab:{ATK:10,SPD:8},inj:1.7,msg:'……この子は、怪物かもしれない。'},
+ {n:['クライフ','ヨハンクライフ'],pos:'OM',P:97,tr:['クライフターン','トータルフットボール'],ab:{DRI:10,JDG:8},msg:'くるりと向きを変えて、看護師を置き去りにした。'},
+ {n:['ベッケンバウアー','皇帝'],pos:'CB',P:97,tr:['皇帝','リベロ'],ab:{DEF:10,JDG:8},decline:.7,msg:'生まれながらにして、風格があった。'},
+ {n:['ベッカム','デビッドベッカム','デイビッドベッカム'],pos:'CM',P:94,tr:['黄金の右足','スター性'],ab:{ATK:8,JDG:4},fame:35,msg:'生まれた瞬間、なぜかカメラのフラッシュが光った。'},
+ {n:['イニエスタ','アンドレスイニエスタ'],pos:'CM',P:96,tr:['魔法のクロケタ','静かな天才'],ab:{DRI:10,JDG:8},decline:.7,msg:'静かに、でも確かに、周りを見ていた。'},
+ {n:['ロベルトカルロス','ロベカル'],pos:'SB',P:94,foot:'左足',tr:['悪魔の左足','弾丸フリーキック'],ab:{ATK:6,SPD:8,PHY:4},msg:'蹴ったガラガラが、壁にめり込んだ。'},
  {n:['かなさま','kanasama','kanasamagames'],P:99,tr:['開発者の加護'],ab:{},msg:'開発者の名を名乗る者に、サッカーの神が微笑んだ。'}];
 function normName(s){
  return String(s).replace(/[\s　・･.．‧_\-]/g,'').toLowerCase()
@@ -791,6 +802,7 @@ function newGame(name,prefIdx,hard){
  G.traits=tr.map(function(t){return t.n;});G.trR={};tr.forEach(function(t){G.trR[t.n]=t.r;});
  G.localTrait=t3.loc?t3.n:null;G.awakenN=0;
  G.newTr=G.traits.filter(function(n){return trR(n)!=='UR'&&dexAdd(n);});
+ if(egg){var dU=dexLoad();dU.u=dU.u||{};if(!dU.u[egg.n[0]]){dU.u[egg.n[0]]=1;G.newUR=1;}dexSave(dU);}
  if(egg){
   G.egg={pos:egg.pos||null,maxAge:egg.maxAge||0,decline:egg.decline||1,inj:egg.inj||1,msg:egg.msg||'……どこかで聞いたことのある名前だ。',early:egg.early||0};
   if(egg.fame)G.fame=egg.fame;
@@ -2537,6 +2549,14 @@ function showDex(){
   h+='<p class="sub">集めた県ほど色が濃くなります。県をタップすると、その県の素質が見られます。</p><div class="jmap" id="dx-map">';
   for(var p in JPOS){var q=JPOS[p],n=LOCALT[p].filter(function(x){return d.l[x[0]];}).length;h+='<div data-p="'+p+'" class="m'+n+'" style="grid-column:'+(q[0]+1)+';grid-row:'+(q[1]+1)+'">'+p.slice(0,2)+'</div>';}
   h+='</div><div class="zpop" id="dx-pop">県をタップ</div>';
+ }else if(DXTAB==='u'){
+  var mi=-1;EGGS.forEach(function(e,i){if(e.n[0]==='メッシ')mi=i;});
+  var gu=EGGS.filter(function(e){return d.u[e.n[0]];}).length;
+  h+='<p class="sub">名前を入れて生まれると出会える、伝説の選手たち（'+gu+' / '+EGGS.length+'）。<br>ヒントを頼りに、名前を探してみよう。</p><div class="zg">';
+  EGGS.forEach(function(e,i){var k=d.u[e.n[0]],dev=e.n[0]==='かなさま';
+   var hint=dev?'？？？':(i<mi?'日本':'海外')+'・'+(e.pos||'？')+'<br>「'+e.tr[0].charAt(0)+'…」';
+   h+=k?'<div class="zc rUR"><b>'+esc(e.n[0])+'</b><i style="font:700 10px/1.4 \'Zen Kaku Gothic New\',sans-serif;opacity:.75;word-break:keep-all">'+e.tr.map(esc).join('<br>')+'</i></div>':'<div class="zc lock"><b style="font-size:11px;line-height:1.45">'+hint+'</b><i>UR</i></div>';});
+  h+='</div>';
  }else if(DXTAB==='ti'){
   var got=TITLES.filter(function(t){return d.ti[t[1]];}).length;
   h+='<p class="sub">引退したときにもらった称号です（'+got+' / '+TITLES.length+'）。</p><table class="ttbl">';
