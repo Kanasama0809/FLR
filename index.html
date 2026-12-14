@@ -1594,14 +1594,14 @@ function yenS(v){return yen(v).replace('円','');}
 function mvOf(){
  var o=ovr(),a=G.age;
  var af=a<=21?1.4:a<=24?1.25:a<=27?1:a<=29?.8:a<=31?.55:a<=33?.35:.2;
- var v=.03*Math.exp((o-60)/5.2)*af*(1+G.fame/200)*(G.club&&G.club.kind==='EU'?1.15:1);
+ var v=.03*Math.exp((o-60)/5.2)*af*(1+G.fame/200)*(G.club&&G.club.kind==='EU'?1.15:1)*(1+Math.max(0,o-88)*.06);
  return Math.round(v*1000)/1000;
 }
 var RICH={'ビッセル神戸':2.4,'町田ゼルビヤ':1.8,'浦和ウッズ':1.6,'横浜F･マレノス':1.5,'名古屋グランペス':1.4,'川崎フロンタレ':1.3,'鹿島アンドラーズ':1.3,'ガンバレ大阪':1.2,'RB大宮アルディジャー':1.6,'今治FC':1.2,
  'マンチェスター･シテイ':1.7,'パリ･ヨンジェルマン':1.7,'チョルシー':1.4,'リアル･マドリード':1.5,'マンチェスター･ユナイデッド':1.3,'アル･ヒラヒラル':1.4,'アル･ナスビ':1.3};
 function wealth(c){if(!c)return 1;return Math.round((.75+(hash(c.name)%51)/100)*(RICH[c.name]||1)*100)/100;}
 function clubPay(c){return payScale(c)*wealth(c);}
-function budget(c){return Math.round(clubPay(c)*4*100)/100;}
+function budget(c){var m=4;if(c&&c.kind==='EU')m={S:10,A:6}[c.tier]||4;else if(c&&c.kind==='AS'&&c.country==='サウジアラビア')m=8;return Math.round(clubPay(c)*m*100)/100;}
 function payScale(c){
  if(!c)return .3;
  if(c.kind==='J'){var f=findJ(c.name);var d=f?f.div:3;return d===1?1:d===2?.5:.25;}
@@ -1621,7 +1621,7 @@ function yearsFor(age){return age<=23?3+rnd(2):age<=29?2+rnd(3):age<=32?1+rnd(2)
 function contract(){if(!G.contract)G.contract={years:0,sal:salaryFor(G.club||{kind:'J',name:G.home})};return G.contract;}
 function feeFor(c){
  var ct=contract();if(ct.years<=0)return 0;
- var f=mvOf()*(.75+Math.random()*.5)*(c.kind==='EU'&&c.tier==='S'?1.2:1)*(ct.years>=2?1:.8);
+ var f=mvOf()*(.75+Math.random()*.5)*(c.kind==='EU'&&c.tier==='S'?1.3:c.kind==='AS'&&c.country==='サウジアラビア'?1.2:1)*(ct.years>=2?1:.8);
  return Math.round(f*1000)/1000;
 }
 function dealTxt(x){return '年俸 '+yenS(x.sal)+'／'+x.yrs+'年契約'+(x.fee>0?'／移籍金 '+yenS(x.fee):'／移籍金なし');}
